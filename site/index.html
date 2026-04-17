@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Civic Data Collective — making Massachusetts government procurement data accessible, searchable, and transparent for everyone.">
+  <title>Civic Data Collective — Government Data, Made Accessible</title>
+  <link rel="canonical" href="https://civicdatacollective.org/">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────── -->
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand" aria-label="Civic Data Collective home">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <span>Civic Data <em>Collective</em></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="about.html">About</a></li>
+      <li><a href="data.html">The Data</a></li>
+      <li><a href="statewide-contracts.html">SWC Explorer</a></li>
+      <li class="nav-cta"><a href="about.html#contact">Get Notified</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────────────── -->
+<section class="hero" aria-label="Introduction">
+  <div class="container">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Live — Daily pipeline running since 2026
+    </div>
+
+    <h1>
+      Government Data,
+      <span>Made Accessible.</span>
+    </h1>
+
+    <p class="lead">
+      Civic Data Collective publishes Massachusetts government data —
+      procurement records and legislative activity — in formats that researchers,
+      journalists, nonprofits, and vendors can actually use.
+    </p>
+
+    <div class="hero-actions">
+      <a href="about.html" class="btn btn-primary">Learn About the Project</a>
+      <a href="data.html" class="btn btn-outline">Explore the Data</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <strong>1,200+</strong>
+        <span>Orgs on COMMBUYS</span>
+      </div>
+      <div class="stat-item">
+        <strong>1,944</strong>
+        <span>Statewide contracts tracked</span>
+      </div>
+      <div class="stat-item">
+        <strong>94</strong>
+        <span>SWC contract categories</span>
+      </div>
+      <div class="stat-item">
+        <strong>8,364</strong>
+        <span>MA Legislature bills tracked</span>
+      </div>
+      <div class="stat-item">
+        <strong>Free</strong>
+        <span>Always open access</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── What We Do ─────────────────────────────────────────── -->
+<section class="section" aria-labelledby="what-we-do">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">What We Do</span>
+      <h2 id="what-we-do">Turning procurement records into public knowledge</h2>
+      <p>
+        Every year, Massachusetts government agencies post thousands of procurement
+        bids on COMMBUYS — requests for goods, services, and construction projects
+        worth billions of dollars. That data is public, but it's buried in a legacy
+        portal designed for registered vendors, not the general public.
+        We fix that.
+      </p>
+    </div>
+
+    <div class="grid-3">
+
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <h3>Collect</h3>
+        <p style="margin-top:8px; font-size:.925rem">
+          We automatically harvest bid solicitations, vendor quotes, attachments,
+          and award data from COMMBUYS every day — structured and standardized.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
+          </svg>
+        </div>
+        <h3>Publish</h3>
+        <p style="margin-top:8px; font-size:.925rem">
+          Clean CSV and JSON datasets, searchable tables, and a REST API — all freely
+          available without registration, login, or COMMBUYS account.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+        </div>
+        <h3>Alert</h3>
+        <p style="margin-top:8px; font-size:.925rem">
+          Subscribe to notifications when new bids match your interests — by agency,
+          commodity code, dollar threshold, or keyword.
+          <span class="coming-soon-badge">Coming Soon</span>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── First Dataset ──────────────────────────────────────── -->
+<section class="section" style="background: var(--white); border-top: 1px solid var(--border);" aria-labelledby="first-dataset">
+  <div class="container">
+    <div class="grid-2" style="align-items: center; gap: 60px;">
+
+      <div>
+        <span class="eyebrow">Pilot Dataset — Live</span>
+        <h2 id="first-dataset">EOHLC Procurement on COMMBUYS</h2>
+        <div class="divider"></div>
+        <p style="margin-bottom:20px">
+          Our first published dataset covers the Executive Office of Housing &amp;
+          Livable Communities (EOHLC) — the Massachusetts agency overseeing affordable
+          housing, community development, and rental assistance programs.
+        </p>
+        <p style="margin-bottom:28px">
+          EOHLC posts housing program solicitations, NOFA (Notice of Funding
+          Availability) documents, and professional services bids on COMMBUYS.
+          We track every one — including vendor quotes and all uploaded attachments.
+        </p>
+        <ul class="feature-list">
+          <li>Full bid detail with 25+ structured fields</li>
+          <li>Submitted vendor quotes and pricing data</li>
+          <li>All bid attachments (RFPs, specs, addenda) downloaded</li>
+          <li>Daily automated updates — changes detected within 24 hours</li>
+          <li>Searchable and downloadable — no account required</li>
+        </ul>
+        <div style="margin-top:32px">
+          <a href="data.html" class="btn btn-navy">See What We Capture →</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="background: var(--navy); border-color: transparent; color: white;">
+          <span class="eyebrow">Sample Record</span>
+          <h3 style="color:white; margin-bottom:16px; font-size:1rem">BD-26-1076-OCDDE-HD006-126792</h3>
+          <table style="width:100%; font-size:.8rem; border-collapse:collapse;">
+            <tbody>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <td style="padding:6px 0; color:rgba(255,255,255,.5); width:45%">Organization</td>
+                <td style="padding:6px 0; color:white">EOHLC</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <td style="padding:6px 0; color:rgba(255,255,255,.5)">Description</td>
+                <td style="padding:6px 0; color:white">HDIP 2026 NOFA</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <td style="padding:6px 0; color:rgba(255,255,255,.5)">Opening Date</td>
+                <td style="padding:6px 0; color:white">Dec 23, 2026</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <td style="padding:6px 0; color:rgba(255,255,255,.5)">Status</td>
+                <td style="padding:6px 0; color:#6ee7b7">Sent</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <td style="padding:6px 0; color:rgba(255,255,255,.5)">Attachments</td>
+                <td style="padding:6px 0; color:white">1 document</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 0; color:rgba(255,255,255,.5)">SBPP Eligible</td>
+                <td style="padding:6px 0; color:white">No</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,.1); font-size:.75rem; color:rgba(255,255,255,.4)">
+            + 20 more fields · quotes tab · attachments downloaded
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Second Dataset ─────────────────────────────────────────── -->
+<section class="section" style="background: var(--bg); border-top: 1px solid var(--border);" aria-labelledby="second-dataset">
+  <div class="container">
+    <div class="grid-2" style="align-items: center; gap: 60px;">
+
+      <div>
+        <div class="card" style="background: var(--navy); border-color: transparent; color: white;">
+          <span class="eyebrow">Sample Record</span>
+          <h3 style="color:white; margin-bottom:16px; font-size:1rem">H5335</h3>
+          <table style="width:100%; font-size:.8rem; border-collapse:collapse;">
+            <tbody>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <td style="padding:6px 0; color:rgba(255,255,255,.5); width:40%">Chamber</td>
+                <td style="padding:6px 0; color:white">House</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <td style="padding:6px 0; color:rgba(255,255,255,.5)">Title</td>
+                <td style="padding:6px 0; color:white">An Act establishing the official crustacean of the Commonwealth</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <td style="padding:6px 0; color:rgba(255,255,255,.5)">Sponsor</td>
+                <td style="padding:6px 0; color:white">Joan Meschino, Patrick M. O'Connor</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <td style="padding:6px 0; color:rgba(255,255,255,.5)">Status</td>
+                <td style="padding:6px 0; color:#6ee7b7">Referred to Joint Committee on State Administration</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 0; color:rgba(255,255,255,.5)">History</td>
+                <td style="padding:6px 0; color:white">3 actions</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,.1); font-size:.75rem; color:rgba(255,255,255,.4)">
+            + 10 more fields · full history JSON · links to PDF and text
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <span class="eyebrow">Second Dataset — Live</span>
+        <h2 id="second-dataset">MA Legislature — 194th General Court</h2>
+        <div class="divider"></div>
+        <p style="margin-bottom:20px">
+          Every bill introduced in the 2025–2026 Massachusetts legislative session —
+          all 8,364 House and Senate bills — with sponsor, committee referral, current
+          status, and full action history.
+        </p>
+        <p style="margin-bottom:28px">
+          The MA Legislature publishes bill pages publicly, but there's no bulk export
+          or structured data feed. We scrape every bill weekly and publish the result as
+          a clean, downloadable dataset — with history normalized into its own table
+          for easy querying.
+        </p>
+        <ul class="feature-list">
+          <li>All 8,364 bills: H1–H5335 and S1–S3044</li>
+          <li>Sponsor, committee, and current status per bill</li>
+          <li>40,574 individual legislative actions in history table</li>
+          <li>Emergency preamble flag and similar bill cross-references</li>
+          <li>Weekly automated updates — changes logged with timestamps</li>
+        </ul>
+        <div style="margin-top:32px">
+          <a href="data.html" class="btn btn-navy">See the Legislature Data →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Coming Features ────────────────────────────────────── -->
+<section class="section section-dark" aria-labelledby="roadmap">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">What's Coming</span>
+      <h2 id="roadmap">The roadmap</h2>
+      <p>We're building a platform that grows with the data.</p>
+    </div>
+
+    <div class="grid-3">
+
+      <div class="card">
+        <span class="coming-soon-badge live-badge" style="margin-left:0; margin-bottom:12px; display:inline-block">Live</span>
+        <h3>Daily Data Pipeline</h3>
+        <p style="margin-top:8px; font-size:.9rem; color:rgba(255,255,255,.6)">
+          Automated daily scraping of COMMBUYS. New bids detected within 24 hours.
+          Changes to open bids (addenda, extended deadlines) captured and logged.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="coming-soon-badge live-badge" style="margin-left:0; margin-bottom:12px; display:inline-block">Live</span>
+        <h3>Public Data Explorer</h3>
+        <p style="margin-top:8px; font-size:.9rem; color:rgba(255,255,255,.6)">
+          Browse and search all 94 Massachusetts Statewide Contracts with the
+          <a href="statewide-contracts.html" style="color:rgba(255,255,255,.8)">SWC Explorer</a> —
+          filter by category, search vendors, and see spending data.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="coming-soon-badge" style="margin-left:0; margin-bottom:12px; display:inline-block">Q3 2026</span>
+        <h3>Downloadable Datasets</h3>
+        <p style="margin-top:8px; font-size:.9rem; color:rgba(255,255,255,.6)">
+          Full CSV and JSON exports for bids, quotes, statewide contracts, and spending data.
+          Updated daily. No registration required.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="coming-soon-badge" style="margin-left:0; margin-bottom:12px; display:inline-block">Q4 2026</span>
+        <h3>REST API</h3>
+        <p style="margin-top:8px; font-size:.9rem; color:rgba(255,255,255,.6)">
+          Query bids and quotes programmatically. Ideal for developers building
+          vendor tools, research dashboards, or accountability applications.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="coming-soon-badge" style="margin-left:0; margin-bottom:12px; display:inline-block">Q4 2026</span>
+        <h3>Bid Alerts</h3>
+        <p style="margin-top:8px; font-size:.9rem; color:rgba(255,255,255,.6)">
+          Email notifications for new bids matching saved searches. Subscribe by
+          agency, NIGP commodity code, or keywords.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="coming-soon-badge live-badge" style="margin-left:0; margin-bottom:12px; display:inline-block">Live</span>
+        <h3>Statewide Contract Coverage</h3>
+        <p style="margin-top:8px; font-size:.9rem; color:rgba(255,255,255,.6)">
+          All 1,944 active statewide contract vendor records (MBPOs) across 94 contract
+          categories — already captured. Additional agency bid data planned for Q4 2026.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="coming-soon-badge live-badge" style="margin-left:0; margin-bottom:12px; display:inline-block">Live</span>
+        <h3>MA Legislature Pipeline</h3>
+        <p style="margin-top:8px; font-size:.9rem; color:rgba(255,255,255,.6)">
+          All 8,364 bills from the 194th General Court scraped and published. Weekly
+          updates detect new bills and log history changes. Bill PDFs archived for
+          full-text search.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Who This Is For ────────────────────────────────────── -->
+<section class="section" aria-labelledby="audience">
+  <div class="container">
+    <div class="section-heading text-center">
+      <span class="eyebrow">Who We Serve</span>
+      <h2 id="audience">Public data should serve the public</h2>
+    </div>
+
+    <div class="grid-3">
+      <div class="card text-center" style="padding:36px 28px">
+        <div class="card-icon" style="margin:0 auto 16px">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+          </svg>
+        </div>
+        <h3>Journalists &amp; Researchers</h3>
+        <p style="margin-top:8px; font-size:.9rem">
+          Investigate contracting patterns, track spending by agency, and
+          identify vendors winning repeat awards — all in one place.
+        </p>
+      </div>
+
+      <div class="card text-center" style="padding:36px 28px">
+        <div class="card-icon" style="margin:0 auto 16px">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <h3>Vendors &amp; Small Businesses</h3>
+        <p style="margin-top:8px; font-size:.9rem">
+          Find relevant bidding opportunities without needing a COMMBUYS vendor
+          account. Get alerts when agencies you work with post new RFPs.
+        </p>
+      </div>
+
+      <div class="card text-center" style="padding:36px 28px">
+        <div class="card-icon" style="margin:0 auto 16px">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
+        <h3>Nonprofits &amp; Advocates</h3>
+        <p style="margin-top:8px; font-size:.9rem">
+          Monitor housing and community development funding opportunities.
+          Track how public money is allocated and to which organizations.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+
+      <div class="footer-brand">
+        <a href="index.html" class="nav-brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="var(--navy)" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <span style="color:white">Civic Data <em>Collective</em></span>
+        </a>
+        <p>Making Massachusetts government procurement data accessible, searchable, and transparent for everyone.</p>
+      </div>
+
+      <div class="footer-links">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="data.html">The Data</a></li>
+      <li><a href="statewide-contracts.html">SWC Explorer</a></li>
+          <li><a href="about.html#contact">Get Notified</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h4>Data Sources</h4>
+        <ul>
+          <li><a href="https://www.commbuys.com/bso/" target="_blank" rel="noopener">COMMBUYS Portal</a></li>
+          <li><a href="https://www.mass.gov/orgs/executive-office-of-housing-and-livable-communities" target="_blank" rel="noopener">EOHLC</a></li>
+          <li><a href="https://malegislature.gov" target="_blank" rel="noopener">MA Legislature</a></li>
+          <li><a href="https://cthru.data.socrata.com" target="_blank" rel="noopener">CTHRU Spending</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Civic Data Collective &mdash; All data sourced from public government records.</span>
+      <span>civicdatacollective.org</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

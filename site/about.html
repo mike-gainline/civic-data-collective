@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Civic Data Collective</title>
+  <meta name="description" content="Learn about the Civic Data Collective — our mission, approach, and the team behind the project.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────────── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <span>Civic Data <em>Collective</em></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html" class="active">About</a></li>
+      <li><a href="data.html">The Data</a></li>
+      <li><a href="statewide-contracts.html">SWC Explorer</a></li>
+      <li class="nav-cta"><a href="about.html#contact">Get Notified</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── Page Hero ───────────────────────────────────────────────── -->
+<header class="page-hero">
+  <div class="container">
+    <span class="eyebrow">About the Project</span>
+    <h1>Making procurement data<br>accessible to everyone</h1>
+    <p>We collect, clean, and publish government procurement records so journalists,
+    vendors, researchers, and advocates can hold institutions accountable without
+    spending weeks on public records requests.</p>
+  </div>
+</header>
+
+<!-- ── Mission ─────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items: start;">
+      <div>
+        <span class="eyebrow">Our Mission</span>
+        <h2>Procurement data should be public — and actually usable</h2>
+        <div class="divider"></div>
+        <p style="margin-bottom: 16px;">
+          Massachusetts spends billions of dollars each year through the COMMBUYS
+          procurement portal — covering everything from housing construction contracts
+          to office supplies. That data is technically public, but extracting it
+          requires navigating a complex, session-based government website that was
+          not designed for bulk access.
+        </p>
+        <p style="margin-bottom: 16px;">
+          The Civic Data Collective automates that extraction. We run scrapers daily,
+          standardize the output, and publish structured datasets that anyone can
+          download and analyze — no programming skills required.
+        </p>
+        <p>
+          Our long-term goal is to cover all 1,200+ Massachusetts government
+          organizations on COMMBUYS, building a comprehensive archive of public
+          procurement activity dating back to when records become available.
+        </p>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <h3>Why COMMBUYS?</h3>
+          <p style="margin-top: 8px; font-size: .925rem;">
+            COMMBUYS is the primary procurement platform for the Commonwealth of
+            Massachusetts. It handles bid solicitations, vendor quotes, and contract
+            awards for state agencies, municipalities, and quasi-public bodies —
+            representing tens of thousands of transactions per year.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <h3>Who benefits</h3>
+          <p style="margin-top: 8px; font-size: .925rem;">
+            Investigative journalists tracking contract patterns. Small vendors who
+            want to compete but can't monitor hundreds of bid postings. Nonprofits
+            and advocates documenting how housing and infrastructure dollars are
+            spent. Budget analysts and researchers studying procurement trends.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Approach ─────────────────────────────────────────────────── -->
+<section class="section" style="background: var(--bg); border-top: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-heading text-center">
+      <span class="eyebrow">How It Works</span>
+      <h2>From government portal to open dataset</h2>
+      <p style="max-width: 560px; margin: 0 auto;">
+        A fully automated pipeline collects procurement data daily and makes it
+        available in formats designed for analysis.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h3>1 — Discover</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          Daily: our discovery script queries the COMMBUYS public API for newly
+          posted open bids. New bid IDs are queued for scraping.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <h3>2 — Scrape</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          For each new bid: the scraper fetches 25+ structured fields from the bid
+          detail page, downloads all attached documents, and captures any vendor
+          quotes already submitted.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h3>3 — Publish</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          Processed data is exported to CSV and JSON, published here as free
+          downloads, and archived for longitudinal analysis.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        </div>
+        <h3>4 — Poll</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          Open bids are checked multiple times per week for updates — new addenda,
+          deadline changes, and new vendor submissions — so the dataset stays
+          current throughout the bid lifecycle.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 004-3V9a7 7 0 1114 0v5a3 3 0 004 3z"/><path d="M16.5 17c0 1.93-2.015 3.5-4.5 3.5S7.5 18.93 7.5 17"/></svg>
+        </div>
+        <h3>5 — Alert</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          Coming soon: opt-in email notifications when bids matching your keywords
+          or commodity codes are posted, updated, or awarded.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </div>
+        <h3>6 — Archive</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          Every version of every bid is preserved. When a bid closes or is awarded,
+          we capture the final state and keep it in the archive alongside all
+          downloaded attachments.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Current Status ──────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items: start; gap: 48px;">
+      <div>
+        <span class="eyebrow">Current Status</span>
+        <h2>Live in pilot — EOHLC bids online now</h2>
+        <div class="divider"></div>
+        <p style="margin-bottom: 16px;">
+          We launched our pilot with the Massachusetts Executive Office of Housing
+          &amp; Livable Communities (EOHLC, Org ID 1076) — a high-profile agency
+          overseeing housing production, community development, and livable
+          communities programs across the Commonwealth.
+        </p>
+        <p style="margin-bottom: 16px;">
+          EOHLC posts roughly one new bid per week and maintains about 10 open bids
+          at any time. Their procurement covers major construction projects, professional
+          services, and technical assistance contracts — contracts that matter to
+          communities across Massachusetts.
+        </p>
+        <p>
+          The pilot is running daily. In addition to EOHLC bids, we now track all
+          1,944 statewide contract vendor records (MBPOs) across 94 contract categories
+          managed by the Operational Services Division, with vendor spending data sourced
+          from the CTHRU financial transparency portal. See the
+          <a href="data.html">Data page</a> and the <a href="statewide-contracts.html">SWC Explorer</a>.
+        </p>
+      </div>
+      <div>
+        <div class="card" style="background: var(--navy); border-color: rgba(255,255,255,.1);">
+          <span class="eyebrow">Pilot Agency</span>
+          <h3 style="color: var(--white); font-size: 1.3rem; margin-bottom: 8px;">
+            Executive Office of Housing &amp; Livable Communities
+          </h3>
+          <p style="color: rgba(255,255,255,.6); font-size: .9rem; margin-bottom: 20px;">
+            Massachusetts state agency responsible for housing production, community
+            development, and livable communities programs.
+          </p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 20px;">
+            <div>
+              <strong style="display: block; color: var(--gold-light); font-size: 1.4rem; font-family: var(--font-serif);">~10</strong>
+              <span style="color: rgba(255,255,255,.5); font-size: .8rem;">Open bids at any time</span>
+            </div>
+            <div>
+              <strong style="display: block; color: var(--gold-light); font-size: 1.4rem; font-family: var(--font-serif);">~1/week</strong>
+              <span style="color: rgba(255,255,255,.5); font-size: .8rem;">New bid posting rate</span>
+            </div>
+            <div>
+              <strong style="display: block; color: var(--gold-light); font-size: 1.4rem; font-family: var(--font-serif);">25+</strong>
+              <span style="color: rgba(255,255,255,.5); font-size: .8rem;">Fields per bid record</span>
+            </div>
+            <div>
+              <strong style="display: block; color: var(--gold-light); font-size: 1.4rem; font-family: var(--font-serif);">Daily</strong>
+              <span style="color: rgba(255,255,255,.5); font-size: .8rem;">Automated data refresh</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Roadmap ─────────────────────────────────────────────────── -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">Roadmap</span>
+      <h2>What's coming next</h2>
+      <p>We're building incrementally, guided by what's most useful to the people
+      who rely on government procurement data.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <span class="coming-soon-badge live-badge">Live</span>
+        <h3 style="margin-top: 12px;">EOHLC Bids Dataset</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          All open EOHLC bids with 25+ fields, vendor quotes, and linked
+          attachments. Updated daily.
+        </p>
+      </div>
+      <div class="card">
+        <span class="coming-soon-badge">Q3 2026</span>
+        <h3 style="margin-top: 12px;">Change Tracking</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          Audit log of every change detected on open bids: new addenda,
+          deadline extensions, status transitions, new vendor quotes.
+        </p>
+      </div>
+      <div class="card">
+        <span class="coming-soon-badge">Q3 2026</span>
+        <h3 style="margin-top: 12px;">Email Alerts</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          Subscribe to keyword- or commodity-code-based alerts for new and
+          updated bids. Free for individuals and nonprofits.
+        </p>
+      </div>
+      <div class="card">
+        <span class="coming-soon-badge live-badge">Live</span>
+        <h3 style="margin-top: 12px;">Awards Tracking</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          Bid status and awarded vendor captured daily from the COMMBUYS statewide
+          export — no authentication required. Values: Sent, Opened, Approved, Bid to PO, Closed.
+        </p>
+      </div>
+      <div class="card">
+        <span class="coming-soon-badge live-badge">Live</span>
+        <h3 style="margin-top: 12px;">Statewide Contracts</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          All 1,944 active statewide contract MBPOs across 94 OSD-managed categories,
+          with vendor spending data linked from the CTHRU financial transparency portal.
+        </p>
+      </div>
+      <div class="card">
+        <span class="coming-soon-badge">Q4 2026</span>
+        <h3 style="margin-top: 12px;">More Agency Bids</h3>
+        <p style="margin-top: 8px; font-size: .925rem;">
+          Detailed bid scraping beyond EOHLC. The statewide discovery pipeline already
+          finds all 1,100+ open bids across all organizations — full scraping is next.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Contact ─────────────────────────────────────────────────── -->
+<section class="section" id="contact">
+  <div class="container text-center">
+    <span class="eyebrow">Stay in the Loop</span>
+    <h2>Get notified when we launch</h2>
+    <p class="lead" style="margin: 16px auto 40px;">
+      Leave your email and we'll let you know when new datasets, features,
+      and alerts go live. No spam — one email per major update.
+    </p>
+    <div style="max-width: 480px; margin: 0 auto;">
+      <form style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+        <input
+          type="email"
+          placeholder="you@example.com"
+          style="flex: 1; min-width: 220px; padding: 12px 16px; border: 1px solid var(--border);
+                 border-radius: var(--radius-sm); font-size: .95rem; font-family: var(--font-sans);
+                 color: var(--text); background: var(--white); outline: none;"
+        >
+        <button type="submit" class="btn btn-primary">Notify me</button>
+      </form>
+      <p style="font-size: .8rem; color: var(--text-muted); margin-top: 12px;">
+        No account required. Unsubscribe any time.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ──────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <span>Civic Data <em>Collective</em></span>
+        </a>
+        <p>Free, open procurement data for journalists, vendors, and the public.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="data.html">The Data</a></li>
+      <li><a href="statewide-contracts.html">SWC Explorer</a></li>
+          <li><a href="about.html#contact">Get Notified</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Data Sources</h4>
+        <ul>
+          <li><a href="https://www.commbuys.com" target="_blank" rel="noopener">COMMBUYS Portal</a></li>
+          <li><a href="https://www.mass.gov/orgs/executive-office-of-housing-and-livable-communities" target="_blank" rel="noopener">EOHLC</a></li>
+          <li><a href="https://www.mass.gov/doc/commbuys-home-page-bid-count/download" target="_blank" rel="noopener">Weekly Bid Count PDF</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Civic Data Collective. Data sourced from public government records.</span>
+      <span>Not affiliated with the Commonwealth of Massachusetts.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

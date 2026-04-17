@@ -1,0 +1,256 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Civic Data Collective — CSV download endpoint.
+  A Lambda Function URL that generates short-lived (1-hour) presigned S3 URLs
+  for the public CSV datasets. The browser calls the Function URL, receives a
+  302 redirect to the presigned URL, and the download begins.
+
+  This is intentionally separate from the RAG stack so it can be deployed,
+  paused, and updated independently.
+
+Parameters:
+
+  CorpusBucket:
+    Type: String
+    Description: >
+      Name of the S3 bucket holding the data files (e.g. civic-data-rag-corpus-311330778203).
+      Must match the bucket created by the RAG stack.
+
+  AllowedOrigin:
+    Type: String
+    Default: 'https://civicdatacollective.org'
+    Description: >
+      CORS allowed origin for the Function URL. Use '*' during local testing,
+      or the full site URL for production.
+
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, staging, prod]
+
+Resources:
+
+  # ── IAM Role ──────────────────────────────────────────────────────────────
+  # Least-privilege: read-only access to the data/ prefix only.
+  # Cannot read RAG embeddings, documents, or other prefixes.
+  DownloadFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'civic-data-download-fn-${Environment}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: S3DataReadOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:HeadObject
+                Resource:
+                  # Restrict to the data/ prefix only — not RAG corpus or documents
+                  - !Sub 'arn:aws:s3:::${CorpusBucket}/data/*'
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: claude-code
+
+  # ── Lambda Function ────────────────────────────────────────────────────────
+  # Inline Python — no deployment bucket needed. Boto3 is always available
+  # in the Lambda Python runtime. Total code size is well under the 4KB limit.
+  DownloadFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub 'civic-data-download-${Environment}'
+      Description: >
+        Generates a 1-hour presigned S3 URL for a named CSV dataset and
+        returns a 302 redirect so the browser downloads it directly from S3.
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt DownloadFunctionRole.Arn
+      Timeout: 10
+      MemorySize: 128   # minimal — just boto3 signing, no heavy computation
+      Environment:
+        Variables:
+          CORPUS_BUCKET: !Ref CorpusBucket
+          URL_EXPIRY_SECONDS: '3600'   # 1 hour — plenty for an immediate redirect
+      Code:
+        ZipFile: |
+          """
+          Download handler — generates presigned S3 URLs for public CSV datasets.
+
+          Security model:
+            - Only files in ALLOWED_FILES can be requested. Any other filename
+              returns 400 without touching S3. This prevents path traversal.
+            - The IAM role is scoped to data/* only, so even if ALLOWED_FILES
+              were bypassed, the role cannot access RAG or document prefixes.
+            - Presigned URLs are valid for 1 hour. After that, the link stops
+              working — no long-lived public access to S3 objects.
+
+          Flow:
+            1. Browser clicks download button → GET /download?file=commbuys_results.csv
+            2. Lambda validates filename, generates presigned URL
+            3. Lambda returns 302 Location: {presigned_url}
+            4. Browser follows redirect → file downloads from S3
+          """
+          import json
+          import os
+          import boto3
+          from botocore.exceptions import ClientError
+
+          BUCKET        = os.environ['CORPUS_BUCKET']
+          EXPIRY        = int(os.environ.get('URL_EXPIRY_SECONDS', '3600'))
+
+          # Explicit allowlist — only these filenames can be requested.
+          # S3 key = "data/{filename}" in the corpus bucket.
+          ALLOWED_FILES = {
+              'commbuys_results.csv',
+              'commbuys_quotes.csv',
+              'commbuys_mbpo.csv',
+              'commbuys_mbpo_vendors.csv',
+              'commbuys.db',
+              'maleg_bills.csv',
+              'maleg.db',
+          }
+
+          s3 = boto3.client('s3', region_name='us-east-1')
+
+
+          def handler(event, context):
+              # Lambda Function URL puts query string in event['queryStringParameters']
+              qs = event.get('queryStringParameters') or {}
+              filename = (qs.get('file') or '').strip()
+
+              if not filename:
+                  return _error(400, 'Missing required query parameter: file')
+
+              if filename not in ALLOWED_FILES:
+                  return _error(400, f'Unknown file: {filename!r}. '
+                                     f'Allowed: {sorted(ALLOWED_FILES)}')
+
+              s3_key = f'data/{filename}'
+
+              # Verify the object exists before generating a URL that would 403
+              try:
+                  s3.head_object(Bucket=BUCKET, Key=s3_key)
+              except ClientError as e:
+                  code = e.response['Error']['Code']
+                  if code in ('404', 'NoSuchKey'):
+                      return _error(404, f'{filename} not yet available')
+                  raise
+
+              # Generate the presigned URL. The URL is valid for EXPIRY seconds.
+              # The IAM role signing this request is scoped to data/* only.
+              presigned_url = s3.generate_presigned_url(
+                  'get_object',
+                  Params={
+                      'Bucket': BUCKET,
+                      'Key':    s3_key,
+                      'ResponseContentDisposition': f'attachment; filename="{filename}"',
+                  },
+                  ExpiresIn=EXPIRY,
+              )
+
+              # Return a redirect — the browser will follow it immediately
+              return {
+                  'statusCode': 302,
+                  'headers': {
+                      'Location': presigned_url,
+                      'Cache-Control': 'no-store',  # don't cache the redirect itself
+                  },
+                  'body': '',
+              }
+
+
+          def _error(status: int, message: str) -> dict:
+              return {
+                  'statusCode': status,
+                  'headers': {'Content-Type': 'application/json'},
+                  'body': json.dumps({'error': message}),
+              }
+
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: claude-code
+
+  # ── Lambda Function URL ────────────────────────────────────────────────────
+  # No API Gateway needed — Function URLs are free and simpler.
+  # CORS is configured here so the browser can call it from civicdatacollective.org.
+  DownloadFunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      AuthType: NONE    # Public endpoint — security is in the filename allowlist + IAM scope
+      TargetFunctionArn: !GetAtt DownloadFunction.Arn
+      Cors:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowMethods:
+          - GET
+        AllowHeaders:
+          - '*'
+        MaxAge: 300
+
+  # Allow public invocation via Function URL
+  DownloadFunctionUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt DownloadFunction.Arn
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+
+  # ── CloudWatch alarm ───────────────────────────────────────────────────────
+  # Alert if this function is called more than 10,000 times/day (unexpected usage).
+  # At $0.20/million invocations, 10K calls = $0.002 — this alarm is a canary
+  # for abuse, not a cost concern at normal usage levels.
+  DownloadInvocationAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'civic-data-download-high-invocations-${Environment}'
+      AlarmDescription: >
+        Download Lambda invoked more than 10,000 times in a day.
+        Could indicate a bot or misconfigured client hammering the endpoint.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref DownloadFunction
+      Statistic: Sum
+      Period: 86400      # 1 day
+      EvaluationPeriods: 1
+      Threshold: 10000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+
+  FunctionUrl:
+    Description: >
+      Lambda Function URL for the download endpoint.
+      Example: {FunctionUrl}?file=commbuys_results.csv
+    Value: !GetAtt DownloadFunctionUrl.FunctionUrl
+
+  FunctionArn:
+    Description: Lambda function ARN
+    Value: !GetAtt DownloadFunction.Arn
+
+  UsageExample:
+    Description: How to test the endpoint
+    Value: !Sub
+      - '${Url}?file=commbuys_results.csv'
+      - Url: !GetAtt DownloadFunctionUrl.FunctionUrl

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Data — Civic Data Collective</title>
+  <meta name="description" content="Download structured Massachusetts procurement and legislative data — COMMBUYS bids, statewide contracts, and MA Legislature bills. Free, no account required.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────────── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <span>Civic Data <em>Collective</em></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="data.html" class="active">The Data</a></li>
+      <li><a href="statewide-contracts.html">SWC Explorer</a></li>
+      <li class="nav-cta"><a href="about.html#contact">Get Notified</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── Page Hero ───────────────────────────────────────────────── -->
+<header class="page-hero">
+  <div class="container">
+    <span class="eyebrow">The Data</span>
+    <h1>Massachusetts Government<br>Data — Open &amp; Structured</h1>
+    <p>Structured, machine-readable procurement and legislative data collected from
+    Massachusetts government systems. Free to download, no account required.</p>
+  </div>
+</header>
+
+<!-- ── Dataset Overview ────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">Available Now</span>
+      <h2>Open Datasets</h2>
+      <p>Structured procurement data collected daily from COMMBUYS, free to use with no account required.</p>
+    </div>
+
+    <div class="grid-2" style="align-items: start; margin-bottom: 48px;">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <span class="coming-soon-badge live-badge" style="margin-left: 0; margin-bottom: 8px; display: inline-block;">Live</span>
+            <h3>commbuys_results.csv</h3>
+          </div>
+          <a href="https://zvelq7cqheu5rhsfn7ab6n4ihq0zeshl.lambda-url.us-east-1.on.aws/?file=commbuys_results.csv" class="coming-soon-badge" style="margin-left: 0; font-size: .75rem; padding: 4px 10px; background: rgba(34,197,94,.1); color: #15803d; border-color: rgba(34,197,94,.25); text-decoration: none;">↓ Download CSV</a>
+        </div>
+        <p style="font-size: .9rem; margin-bottom: 16px;">
+          One row per bid. 25+ fields covering bid metadata, dates, contacts, and
+          procurement details. Updated each morning.
+        </p>
+        <ul class="feature-list">
+          <li>Bid number, description, type, and fiscal year</li>
+          <li>Opening date, available date, required date</li>
+          <li>Purchasing office, contact email, organization</li>
+          <li>Item details: number, description, qty, unit, UNSPSC code</li>
+          <li>Flags: electronic quote allowed, SBPP eligible, informal bid</li>
+          <li>Linked attachments: filenames and download paths</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <span class="coming-soon-badge live-badge" style="margin-left: 0; margin-bottom: 8px; display: inline-block;">Live</span>
+            <h3>commbuys_quotes.csv</h3>
+          </div>
+          <a href="https://zvelq7cqheu5rhsfn7ab6n4ihq0zeshl.lambda-url.us-east-1.on.aws/?file=commbuys_quotes.csv" class="coming-soon-badge" style="margin-left: 0; font-size: .75rem; padding: 4px 10px; background: rgba(34,197,94,.1); color: #15803d; border-color: rgba(34,197,94,.25); text-decoration: none;">↓ Download CSV</a>
+        </div>
+        <p style="font-size: .9rem; margin-bottom: 16px;">
+          One row per vendor quote submitted. Linked to bids via
+          <code>bid_id</code> foreign key. Captures vendor identity and submission details.
+        </p>
+        <ul class="feature-list">
+          <li>Quote ID, bid ID (foreign key), submission date</li>
+          <li>Vendor name and address</li>
+          <li>Quote status (submitted, withdrawn, etc.)</li>
+          <li>Alternate ID and quote reference numbers</li>
+          <li>Linked quote attachments: filenames and download paths</li>
+          <li>Quote total value (when available)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Statewide Contracts dataset -->
+    <div style="margin-top: 48px; margin-bottom: 48px;">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+        <span class="coming-soon-badge live-badge" style="margin-left: 0;">Live</span>
+        <h3 style="font-size: 1.25rem;">Massachusetts Statewide Contracts (SWC)</h3>
+      </div>
+      <p style="font-size: .925rem; margin-bottom: 20px; color: var(--text-mid);">
+        Statewide Contracts are pre-negotiated agreements managed by the Operational Services
+        Division (OSD) that any eligible Massachusetts public entity can use. We track all
+        1,944 active Master Blanket Purchase Orders (MBPOs) across 94 contract categories —
+        including vendor details, begin/end dates, spending data, and UNSPSC codes.
+        <a href="statewide-contracts.html">Browse the SWC Explorer →</a>
+      </p>
+      <div class="grid-2" style="align-items: start; margin-bottom: 0;">
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <span class="coming-soon-badge live-badge" style="margin-left: 0; margin-bottom: 8px; display: inline-block;">Live</span>
+              <h3>commbuys_mbpo.csv</h3>
+            </div>
+            <a href="https://zvelq7cqheu5rhsfn7ab6n4ihq0zeshl.lambda-url.us-east-1.on.aws/?file=commbuys_mbpo.csv" class="coming-soon-badge" style="margin-left: 0; font-size: .75rem; padding: 4px 10px; background: rgba(34,197,94,.1); color: #15803d; border-color: rgba(34,197,94,.25); text-decoration: none;">↓ Download CSV</a>
+          </div>
+          <p style="font-size: .9rem; margin-bottom: 16px;">
+            One row per vendor per statewide contract. 35+ fields covering contract metadata,
+            vendor details, financial terms, and UNSPSC commodity codes.
+          </p>
+          <ul class="feature-list">
+            <li>Contract number, title, and OSD category</li>
+            <li>Vendor name, address, contact information</li>
+            <li>Begin and end dates, dollar limits</li>
+            <li>Dollars spent (from OSD export data)</li>
+            <li>UNSPSC codes, linked bid/quote numbers</li>
+            <li>Cooperative purchasing eligibility</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <span class="coming-soon-badge live-badge" style="margin-left: 0; margin-bottom: 8px; display: inline-block;">Live</span>
+              <h3>commbuys_mbpo_vendors.csv</h3>
+            </div>
+            <a href="https://zvelq7cqheu5rhsfn7ab6n4ihq0zeshl.lambda-url.us-east-1.on.aws/?file=commbuys_mbpo_vendors.csv" class="coming-soon-badge" style="margin-left: 0; font-size: .75rem; padding: 4px 10px; background: rgba(34,197,94,.1); color: #15803d; border-color: rgba(34,197,94,.25); text-decoration: none;">↓ Download CSV</a>
+          </div>
+          <p style="font-size: .9rem; margin-bottom: 16px;">
+            One row per vendor-distributor entry on each contract. Links vendors and
+            authorized distributors back to the MBPO they serve.
+          </p>
+          <ul class="feature-list">
+            <li>PO number (foreign key to commbuys_mbpo.csv)</li>
+            <li>Vendor ID and vendor name</li>
+            <li>Delivery method (Electronic, Punchout, etc.)</li>
+            <li>Vendor status (Active / Inactive)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SQLite database download -->
+    <div style="background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h3 style="font-size: 1rem; margin-bottom: 4px;">commbuys.db — Full SQLite Database</h3>
+        <p style="font-size: .875rem; color: var(--text-mid); margin: 0;">All tables in one file: bids, quotes, MBPOs, vendors, and CTHRU spending. Use with DB Browser for SQLite or any SQLite client.</p>
+      </div>
+      <a href="https://zvelq7cqheu5rhsfn7ab6n4ihq0zeshl.lambda-url.us-east-1.on.aws/?file=commbuys.db" class="coming-soon-badge" style="margin-left: 0; font-size: .75rem; padding: 4px 10px; background: rgba(34,197,94,.1); color: #15803d; border-color: rgba(34,197,94,.25); text-decoration: none; white-space: nowrap;">↓ Download SQLite DB</a>
+    </div>
+
+    <!-- CTHRU spending preview -->
+    <div style="background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 48px;">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+        <span class="coming-soon-badge" style="margin-left: 0; background: rgba(59,130,246,.12); color: #1e40af; border-color: rgba(59,130,246,.2);">Preview</span>
+        <h3 style="font-size: 1.1rem;">CTHRU Spending Data</h3>
+      </div>
+      <p style="font-size: .925rem; margin-bottom: 16px; color: var(--text-mid);">
+        <a href="https://cthru.data.socrata.com" target="_blank" rel="noopener">CTHRU</a>
+        is the Massachusetts financial transparency portal maintained by the Comptroller
+        of the Commonwealth. It records every payment made by state agencies — over 47 million
+        transaction lines dating back to FY2016. We link this spending data back to the
+        statewide contracts they were charged against by matching the encumbrance ID on each
+        payment to the corresponding COMMBUYS contract number.
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
+        <div style="background: white; border-radius: var(--radius-sm); padding: 14px 16px; border: 1px solid var(--border);">
+          <strong style="font-size: .875rem; display: block; color: var(--navy);">budget_fiscal_year</strong>
+          <span style="font-size: .8rem; color: var(--text-muted);">MA fiscal year (FY2022–present)</span>
+        </div>
+        <div style="background: white; border-radius: var(--radius-sm); padding: 14px 16px; border: 1px solid var(--border);">
+          <strong style="font-size: .875rem; display: block; color: var(--navy);">swc_contract_number</strong>
+          <span style="font-size: .8rem; color: var(--text-muted);">Linked statewide contract (e.g. ITS60)</span>
+        </div>
+        <div style="background: white; border-radius: var(--radius-sm); padding: 14px 16px; border: 1px solid var(--border);">
+          <strong style="font-size: .875rem; display: block; color: var(--navy);">vendor</strong>
+          <span style="font-size: .8rem; color: var(--text-muted);">Vendor name as reported in CTHRU</span>
+        </div>
+        <div style="background: white; border-radius: var(--radius-sm); padding: 14px 16px; border: 1px solid var(--border);">
+          <strong style="font-size: .875rem; display: block; color: var(--navy);">total_paid</strong>
+          <span style="font-size: .8rem; color: var(--text-muted);">Aggregate payments for this grouping</span>
+        </div>
+        <div style="background: white; border-radius: var(--radius-sm); padding: 14px 16px; border: 1px solid var(--border);">
+          <strong style="font-size: .875rem; display: block; color: var(--navy);">department</strong>
+          <span style="font-size: .8rem; color: var(--text-muted);">Purchasing department name and code</span>
+        </div>
+      </div>
+      <p style="font-size: .8rem; color: var(--text-muted);">
+        Spending data is aggregated by (fiscal year, contract, vendor, department). Downloadable CSV coming once the public data pipeline is finalized.
+      </p>
+    </div>
+
+    <!-- MA Legislature dataset -->
+    <div style="margin-top: 48px; margin-bottom: 48px;">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+        <span class="coming-soon-badge live-badge" style="margin-left: 0;">Live</span>
+        <h3 style="font-size: 1.25rem;">MA Legislature — 194th General Court (2025–2026)</h3>
+      </div>
+      <p style="font-size: .925rem; margin-bottom: 20px; color: var(--text-mid);">
+        All 8,364 bills introduced in the 194th Massachusetts General Court — every House and Senate
+        bill from H1 through H5335 and S1 through S3044. Each record includes sponsor, committee
+        referral, current status, and the full action history. Updated weekly from
+        <a href="https://malegislature.gov" target="_blank" rel="noopener">malegislature.gov</a>.
+      </p>
+      <div class="grid-2" style="align-items: start; margin-bottom: 24px;">
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <span class="coming-soon-badge live-badge" style="margin-left: 0; margin-bottom: 8px; display: inline-block;">Live</span>
+              <h3>maleg_bills.csv</h3>
+            </div>
+            <a href="https://zvelq7cqheu5rhsfn7ab6n4ihq0zeshl.lambda-url.us-east-1.on.aws/?file=maleg_bills.csv" class="coming-soon-badge" style="margin-left: 0; font-size: .75rem; padding: 4px 10px; background: rgba(34,197,94,.1); color: #15803d; border-color: rgba(34,197,94,.25); text-decoration: none;">↓ Download CSV</a>
+          </div>
+          <p style="font-size: .9rem; margin-bottom: 16px;">
+            One row per bill. 15+ fields covering bill identity, sponsor, status, and history metadata.
+            Updated weekly; history changes logged separately in <code>maleg_changes.csv</code>.
+          </p>
+          <ul class="feature-list">
+            <li>Bill ID, chamber (House/Senate), and session number</li>
+            <li>Full bill title and sponsor name(s)</li>
+            <li>Current status and committee referral</li>
+            <li>History action count and full history as JSON</li>
+            <li>Links to bill page, PDF, and text on malegislature.gov</li>
+            <li>Emergency preamble flag and similar bill cross-references</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <span class="coming-soon-badge live-badge" style="margin-left: 0; margin-bottom: 8px; display: inline-block;">Live</span>
+              <h3>maleg.db — SQLite Database</h3>
+            </div>
+            <a href="https://zvelq7cqheu5rhsfn7ab6n4ihq0zeshl.lambda-url.us-east-1.on.aws/?file=maleg.db" class="coming-soon-badge" style="margin-left: 0; font-size: .75rem; padding: 4px 10px; background: rgba(34,197,94,.1); color: #15803d; border-color: rgba(34,197,94,.25); text-decoration: none;">↓ Download SQLite DB</a>
+          </div>
+          <p style="font-size: .9rem; margin-bottom: 16px;">
+            Normalized SQLite database with bill history unpacked into its own table — better for
+            querying across actions, filtering by date, or joining with other datasets.
+          </p>
+          <ul class="feature-list">
+            <li><code>bills</code> — 8,364 rows, one per bill</li>
+            <li><code>bill_history</code> — 40,574 rows, one per legislative action</li>
+            <li><code>v_bills_with_recent_activity</code> — view of recently-active bills</li>
+            <li>Use with DB Browser for SQLite or any SQLite client</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming datasets -->
+    <div style="background: var(--green-pale); border: 1px solid rgba(33,150,83,.25); border-radius: var(--radius); padding: 28px;">
+      <h3 style="margin-bottom: 8px;">More coming in 2026–2027</h3>
+      <p style="font-size: .925rem; margin-bottom: 16px; color: var(--text-mid);">
+        Additional datasets in development:
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+        <div style="background: white; border-radius: var(--radius-sm); padding: 14px 16px; border: 1px solid var(--border);">
+          <strong style="font-size: .875rem; display: block; color: var(--navy);">Change Log</strong>
+          <span style="font-size: .8rem; color: var(--text-muted);">Audit trail of every change detected on open bids</span>
+        </div>
+        <div style="background: white; border-radius: var(--radius-sm); padding: 14px 16px; border: 1px solid rgba(34,197,94,.3); background: rgba(34,197,94,.04);">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+            <strong style="font-size: .875rem; color: var(--navy);">Awards Data</strong>
+            <span style="font-size: .7rem; background: rgba(34,197,94,.15); color: #166534; padding: 1px 6px; border-radius: 999px; font-weight: 600;">Live</span>
+          </div>
+          <span style="font-size: .8rem; color: var(--text-muted);">Bid status + awarded vendor captured daily from COMMBUYS export</span>
+        </div>
+        <div style="background: white; border-radius: var(--radius-sm); padding: 14px 16px; border: 1px solid var(--border);">
+          <strong style="font-size: .875rem; display: block; color: var(--navy);">Procurement ↔ Legislation</strong>
+          <span style="font-size: .8rem; color: var(--text-muted);">Cross-reference bills that authorize spending with the contracts that execute it</span>
+        </div>
+        <div style="background: white; border-radius: var(--radius-sm); padding: 14px 16px; border: 1px solid var(--border);">
+          <strong style="font-size: .875rem; display: block; color: var(--navy);">Multi-agency</strong>
+          <span style="font-size: .8rem; color: var(--text-muted);">Other state agencies and municipalities</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Data Dictionary ─────────────────────────────────────────── -->
+<section class="section" style="border-top: 1px solid var(--border); background: var(--bg);">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">Data Dictionary</span>
+      <h2>Bids table — field reference</h2>
+      <p>All fields captured per bid record in <code>commbuys_results.csv</code>.</p>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom: 48px;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>bid_id</code></td><td>string</td><td>Primary key — full COMMBUYS bid identifier</td><td>BD-26-1076-OCDDE-PH005-126796</td></tr>
+          <tr><td><code>description</code></td><td>string</td><td>Bid title / procurement description</td><td>Housing Production Trust Fund</td></tr>
+          <tr><td><code>bid_opening_date</code></td><td>datetime</td><td>Date and time bids are opened</td><td>05/30/2026 14:00:00</td></tr>
+          <tr><td><code>available_date</code></td><td>date</td><td>Date bid was posted / made available</td><td>03/01/2026</td></tr>
+          <tr><td><code>required_date</code></td><td>date</td><td>Required delivery or completion date</td><td>06/30/2026</td></tr>
+          <tr><td><code>purchaser</code></td><td>string</td><td>Purchasing office within the organization</td><td>OCDDE</td></tr>
+          <tr><td><code>organization</code></td><td>string</td><td>Top-level government organization</td><td>Executive Office of Housing &amp; Livable Communities</td></tr>
+          <tr><td><code>department</code></td><td>string</td><td>Department or division within the org</td><td>DHCD - Dept of Housing Community Dev</td></tr>
+          <tr><td><code>location</code></td><td>string</td><td>Physical location / delivery address context</td><td>Boston, MA</td></tr>
+          <tr><td><code>fiscal_year</code></td><td>string</td><td>Fiscal year of the procurement</td><td>2026</td></tr>
+          <tr><td><code>type_code</code></td><td>string</td><td>Bid type code (PH005, HD006, etc.)</td><td>PH005</td></tr>
+          <tr><td><code>bid_type</code></td><td>string</td><td>Human-readable bid type label</td><td>Request for Proposals</td></tr>
+          <tr><td><code>allow_electronic_quote</code></td><td>boolean</td><td>Whether electronic quote submission is allowed</td><td>Yes</td></tr>
+          <tr><td><code>informal_bid_flag</code></td><td>boolean</td><td>Whether this is an informal (small) bid</td><td>No</td></tr>
+          <tr><td><code>purchase_method</code></td><td>string</td><td>Procurement method (competitive bid, etc.)</td><td>Competitive Sealed Bid</td></tr>
+          <tr><td><code>sbpp_eligible</code></td><td>boolean</td><td>Small Business Purchasing Program eligible</td><td>No</td></tr>
+          <tr><td><code>contact_email</code></td><td>string</td><td>Procurement contact email address</td><td>procure@eohlc.state.ma.us</td></tr>
+          <tr><td><code>alternate_id</code></td><td>string</td><td>Agency's internal reference number</td><td>EOHLC2026-64</td></tr>
+          <tr><td><code>item_number</code></td><td>string</td><td>Line item number within the bid</td><td>0001</td></tr>
+          <tr><td><code>item_description</code></td><td>string</td><td>Description of goods/services being procured</td><td>Technical assistance services</td></tr>
+          <tr><td><code>unspsc_code</code></td><td>string</td><td>UN Standard Products &amp; Services Code</td><td>80101500</td></tr>
+          <tr><td><code>qty</code></td><td>number</td><td>Quantity requested</td><td>1</td></tr>
+          <tr><td><code>unit_cost</code></td><td>currency</td><td>Estimated unit cost (may be blank)</td><td></td></tr>
+          <tr><td><code>uom</code></td><td>string</td><td>Unit of measure</td><td>Each</td></tr>
+          <tr><td><code>file_attachments</code></td><td>string</td><td>Semicolon-separated list of attached filenames</td><td>RFP_EOHLC2026-64.pdf; Exhibit_A.docx</td></tr>
+          <tr><td><code>has_quotes_tab</code></td><td>boolean</td><td>Whether a quotes tab exists on this bid</td><td>True</td></tr>
+          <tr><td><code>quote_count</code></td><td>integer</td><td>Number of vendor quotes submitted</td><td>3</td></tr>
+          <tr><td><code>downloaded_files</code></td><td>string</td><td>Semicolon-separated local paths of downloaded attachments</td><td>downloads/BD-26-.../RFP.pdf</td></tr>
+          <tr style="background: rgba(34,197,94,.04)"><td><code>bid_status</code></td><td>string</td><td>Current bid status from COMMBUYS statewide export (refreshed daily)</td><td>Sent, Opened, Approved, Bid to PO, Closed</td></tr>
+          <tr style="background: rgba(34,197,94,.04)"><td><code>awarded_vendors</code></td><td>string</td><td>Winning vendor name when awarded; "Award in Process" if pending</td><td>Acme Construction LLC</td></tr>
+          <tr style="background: rgba(34,197,94,.04)"><td><code>awards_updated_at</code></td><td>datetime</td><td>ISO-8601 UTC timestamp of the last award status refresh</td><td>2026-04-01T07:12:44Z</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-heading">
+      <span class="eyebrow">Data Dictionary</span>
+      <h2>Quotes table — field reference</h2>
+      <p>All fields captured per vendor quote in <code>commbuys_quotes.csv</code>.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>bid_id</code></td><td>string</td><td>Foreign key — links to <code>commbuys_results.bid_id</code></td><td>BD-26-1076-OCDDE-PH005-126796</td></tr>
+          <tr><td><code>quote_id</code></td><td>string</td><td>COMMBUYS internal quote identifier</td><td>QT-26-88421</td></tr>
+          <tr><td><code>vendor_name</code></td><td>string</td><td>Name of the submitting vendor</td><td>Acme Housing Solutions LLC</td></tr>
+          <tr><td><code>vendor_address</code></td><td>string</td><td>Vendor mailing address</td><td>123 Main St, Boston, MA 02108</td></tr>
+          <tr><td><code>submission_date</code></td><td>datetime</td><td>When the quote was submitted</td><td>05/15/2026 09:34:00</td></tr>
+          <tr><td><code>quote_status</code></td><td>string</td><td>Current status of the quote</td><td>Submitted</td></tr>
+          <tr><td><code>alternate_id</code></td><td>string</td><td>Vendor's own reference number (if provided)</td><td></td></tr>
+          <tr><td><code>quote_total</code></td><td>currency</td><td>Total quote value (when disclosed)</td><td>$285,000.00</td></tr>
+          <tr><td><code>file_attachments</code></td><td>string</td><td>Semicolon-separated list of quote attachment filenames</td><td>Proposal_AcmeHousing.pdf</td></tr>
+          <tr><td><code>downloaded_files</code></td><td>string</td><td>Local paths of downloaded quote attachments</td><td>downloads/BD-26-.../quotes/...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ── MA Legislature Data Dictionary ──────────────────────────── -->
+<section class="section" style="border-top: 1px solid var(--border); background: var(--bg);">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">Data Dictionary</span>
+      <h2>MA Legislature bills table — field reference</h2>
+      <p>All fields captured per bill record in <code>maleg_bills.csv</code> and the <code>bills</code> table in <code>maleg.db</code>.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>bill_id</code></td><td>string</td><td>Primary key — chamber letter + bill number</td><td>H5335</td></tr>
+          <tr><td><code>chamber</code></td><td>string</td><td>House or Senate</td><td>House</td></tr>
+          <tr><td><code>session</code></td><td>integer</td><td>General Court session number</td><td>194</td></tr>
+          <tr><td><code>title</code></td><td>string</td><td>Full bill title; blank for committee resolves and orders</td><td>An Act establishing the official crustacean of the Commonwealth</td></tr>
+          <tr><td><code>sponsor</code></td><td>string</td><td>Primary sponsor(s); newer bills use "Presenters" label — both map here</td><td>Joan Meschino, Patrick M. O'Connor</td></tr>
+          <tr><td><code>status</code></td><td>string</td><td>Current disposition as shown on the bill page</td><td>Referred to Joint Committee on State Administration and Regulatory Oversight</td></tr>
+          <tr><td><code>bill_url</code></td><td>url</td><td>Canonical URL on malegislature.gov</td><td>https://malegislature.gov/Bills/194/H5335</td></tr>
+          <tr><td><code>pdf_url</code></td><td>url</td><td>Direct link to the bill PDF</td><td>https://malegislature.gov/Bills/194/H5335.pdf</td></tr>
+          <tr><td><code>text_url</code></td><td>url</td><td>Link to the bill text page</td><td>https://malegislature.gov/Bills/194/H5335/House/Bill/Text</td></tr>
+          <tr><td><code>has_emergency_preamble</code></td><td>boolean</td><td>Whether the bill carries an emergency preamble (takes effect immediately upon signing)</td><td>no</td></tr>
+          <tr><td><code>emergency_preamble_text</code></td><td>string</td><td>Text of the emergency preamble, if present</td><td></td></tr>
+          <tr><td><code>similar_bills</code></td><td>string</td><td>Comma-separated bill IDs of similar bills identified by the Legislature</td><td>S742, H1201</td></tr>
+          <tr><td><code>history_count</code></td><td>integer</td><td>Number of recorded legislative actions</td><td>3</td></tr>
+          <tr><td><code>history_json</code></td><td>JSON</td><td>Full action history as a JSON array — each entry has date, branch, and action text. Normalized into the <code>bill_history</code> table in maleg.db.</td><td>[{"date":"2/19/2026","branch":"House","action":"Referred to..."}]</td></tr>
+          <tr><td><code>scraped_at</code></td><td>datetime</td><td>ISO-8601 UTC timestamp of the last successful scrape</td><td>2026-04-04T21:21:09</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ── Collection Notes ────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items: start; gap: 48px;">
+      <div>
+        <span class="eyebrow">Collection Notes</span>
+        <h2>How the data is collected</h2>
+        <div class="divider"></div>
+        <p style="margin-bottom: 16px;">
+          All data is scraped from public-facing government pages that require no
+          authentication. We use polite scrapers with rate limiting and exponential
+          backoff to avoid overloading government servers.
+        </p>
+        <p style="margin-bottom: 16px;">
+          <strong>COMMBUYS:</strong> The discovery script runs daily, querying COMMBUYS
+          for newly-posted open bids. New bids are scraped in full; known bids are skipped.
+          Open bids are polled multiple times per week to capture addenda, deadline changes,
+          or new vendor submissions. Bid attachments (PDFs, Word documents, spreadsheets)
+          are downloaded and stored locally.
+        </p>
+        <p>
+          <strong>MA Legislature:</strong> Bill pages are scraped weekly from
+          malegislature.gov. Each bill's metadata and full action history are captured in a
+          single HTTP request — the site renders everything server-side with no JavaScript
+          required. The scraper appends new bills and logs any history changes detected
+          on re-scrape to a separate change log.
+        </p>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom: 20px;">
+          <h3>Data freshness</h3>
+          <p style="margin-top: 8px; font-size: .925rem;">
+            Bid records are updated each morning. Quote data is refreshed
+            when the polling script detects a change in quote count. The
+            last-updated timestamp on each download reflects when the
+            data was last scraped, not when it changed on COMMBUYS.
+          </p>
+        </div>
+        <div class="card" style="margin-bottom: 20px;">
+          <h3>Known limitations</h3>
+          <ul class="feature-list" style="margin-top: 8px;">
+            <li style="font-size: .875rem;">Quote total values are only available when COMMBUYS discloses them pre-award</li>
+            <li style="font-size: .875rem;">COMMBUYS has no "last modified" timestamp — all open bids are re-scraped daily; new attachments and field changes are detected within 24 hours</li>
+            <li style="font-size: .875rem;">Award data comes from the statewide open-bids export — once a bid closes and leaves that export, the last captured status is retained</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Legal &amp; terms</h3>
+          <p style="margin-top: 8px; font-size: .925rem;">
+            Data is sourced from public government records. COMMBUYS
+            <code>robots.txt</code> permits crawling of all
+            <code>/bso/</code> paths. We are not affiliated with the
+            Commonwealth of Massachusetts or Periscope Holdings.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Source System ────────────────────────────────────────────── -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">Source System</span>
+      <h2>About COMMBUYS</h2>
+      <p>Understanding where this data comes from helps you interpret it correctly.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>What is COMMBUYS?</h3>
+        <p style="margin-top: 8px; font-size: .9rem;">
+          COMMBUYS is the Massachusetts statewide eProcurement system operated by
+          the Executive Office for Administration and Finance (ANF). It handles bid
+          solicitations, vendor registration, quote submission, and contract management
+          for state agencies, municipalities, and quasi-public bodies.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Who posts bids?</h3>
+        <p style="margin-top: 8px; font-size: .9rem;">
+          Any of 1,200+ registered Massachusetts government organizations —
+          from large state agencies to small water districts. State agencies are
+          generally required to use COMMBUYS for procurements above certain dollar
+          thresholds; municipalities participate voluntarily.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Bid types</h3>
+        <p style="margin-top: 8px; font-size: .9rem;">
+          COMMBUYS hosts Invitations for Bids (IFB), Requests for Proposals (RFP),
+          Requests for Responses (RFR), Requests for Qualifications (RFQ), and
+          informal bids. Each type has different evaluation criteria and legal
+          requirements under Massachusetts procurement law.
+        </p>
+      </div>
+    </div>
+    <div style="margin-top: 32px; text-align: center;">
+      <a href="https://www.commbuys.com" target="_blank" rel="noopener" class="btn btn-outline">
+        Visit COMMBUYS →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── MA Legislature Source ────────────────────────────────────── -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-heading">
+      <span class="eyebrow">Source System</span>
+      <h2>About the MA Legislature dataset</h2>
+      <p>Understanding where this data comes from helps you interpret it correctly.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>What is the 194th General Court?</h3>
+        <p style="margin-top: 8px; font-size: .9rem;">
+          The Massachusetts General Court is the state legislature, consisting of the
+          House of Representatives (160 members) and the Senate (40 members). Each
+          two-year term is called a "General Court." The 194th runs from January 2025
+          through January 2027. Bills must pass both chambers and be signed by the
+          Governor to become law.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Bill numbering</h3>
+        <p style="margin-top: 8px; font-size: .9rem;">
+          House bills are numbered H1–H5335; Senate bills S1–S3044. Numbers are assigned
+          when a bill is filed, not in order of introduction. Gaps exist — some numbers
+          were never assigned or belong to bills that were withdrawn. Committee resolves
+          and orders may have no title; this is expected behavior, not missing data.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Known limitations</h3>
+        <p style="margin-top: 8px; font-size: .9rem;">
+          One bill (S4) returns HTTP 500 directly from the MA Legislature server — this
+          is a server-side issue on their end and is recorded as a known gap. History
+          data reflects actions captured at scrape time; the Legislature does not expose
+          a change feed, so changes between weekly scrapes may be missed.
+        </p>
+      </div>
+    </div>
+    <div style="margin-top: 32px; text-align: center;">
+      <a href="https://malegislature.gov" target="_blank" rel="noopener" class="btn btn-outline">
+        Visit malegislature.gov →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ──────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <span>Civic Data <em>Collective</em></span>
+        </a>
+        <p>Free, open procurement data for journalists, vendors, and the public.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="data.html">The Data</a></li>
+      <li><a href="statewide-contracts.html">SWC Explorer</a></li>
+          <li><a href="about.html#contact">Get Notified</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Data Sources</h4>
+        <ul>
+          <li><a href="https://www.commbuys.com" target="_blank" rel="noopener">COMMBUYS Portal</a></li>
+          <li><a href="https://www.mass.gov/orgs/executive-office-of-housing-and-livable-communities" target="_blank" rel="noopener">EOHLC</a></li>
+          <li><a href="https://malegislature.gov" target="_blank" rel="noopener">MA Legislature</a></li>
+          <li><a href="https://cthru.data.socrata.com" target="_blank" rel="noopener">CTHRU Spending</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Civic Data Collective. Data sourced from public government records.</span>
+      <span>Not affiliated with the Commonwealth of Massachusetts.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

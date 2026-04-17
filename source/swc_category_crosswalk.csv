@@ -1,0 +1,97 @@
+Contract Number,Contract Title,Contract Category,Contract Category Prefix,Category Manager(s)
+CLT09,"Clothing, Uniforms, Footwear, Accessories, Personal Care Products and Bedding","Clothing, Personal Care Products, Bedding",CLT,Michael Barry and Kelly Minichello
+ENE51,Demand Response Program,Energy and Alternative Fuels,ENE,Michael Barry and Kelly Minichello
+ENE52,No.2 Heating Fuel and APS Eligible Liquid Biofuel,Energy and Alternative Fuels,ENE,Michael Barry and Kelly Minichello
+ENE53,Ultra Low Sulfur Diesel and Biodiesel,Energy and Alternative Fuels,ENE,Michael Barry and Kelly Minichello
+ENE54,Gasoline,Energy and Alternative Fuels,ENE,Michael Barry and Kelly Minichello
+ENE55,Electricity,Energy and Alternative Fuels,ENE,Michael Barry and Kelly Minichello
+ENE56,Natural Gas,Energy and Alternative Fuels,ENE,Michael Barry and Kelly Minichello
+ENE57,Renewable and Alternative Energy Portfolio Standards,Energy and Alternative Fuels,ENE,Michael Barry and Kelly Minichello
+FAC86,Solid Waste and Recycling Services,Waste Management and Recycling,WMR,Sean Corbin and Tatiana Henry
+FAC90,Carpet and Mattress Recycling,Waste Management and Recycling,WMR,Sean Corbin and Tatiana Henry
+FAC111,Facilities and Uniforms Management Services,"Clothing, Personal Care Products, Bedding",CLT,Michael Barry and Kelly Minichello
+FAC113,"Recycling Containers, Compost Bins, and Rain Barrels",Waste Management and Recycling,WMR,Sean Corbin and Tatiana Henry
+FAC114,"Janitorial Services, Environmentally Preferable",Facilities General,FAC,Tatiana Henry and Sean Corbin
+FAC115,"Security Services, Private Investigative Services, and Fence Rental",Facilities General,FAC,Tatiana Henry and Sean Corbin
+FAC116,Lawns and Grounds Equipment,Facility Landscaping,LND,Sean Corbin and Tatiana Henry
+FAC117,Integrated Pest Management,Facility Landscaping,LND,Sean Corbin and Tatiana Henry
+FAC118,Environmentally Preferable Cleaning Products,Facilities General,FAC,Sean Corbin and Tatiana Henry
+FAC119,Maintenance Repair and Operations Retail Products & Supplies,"Facility Maintenance, Repair, and Operations",MRO,Miranda Beaudet and Richard Levesque
+FAC120,"Landscaping Services, Snow Removal, Tree Services",Facility Landscaping,LND,Sean Corbin and Tatiana Henry
+FAC121,Water Treatment Chemicals and Alternative Treatment Systems,Facilities General,FAC,Tatiana Henry and Sean Corbin
+FAC122,"Landscaping Products, Parks and Recreation Equipment",Facility Landscaping,LND,Sean Corbin and Tatiana Henry
+FAC123,"Facilities Maintenance, Repair and Operations (MRO) Industrial Supplies","Facility Maintenance, Repair, and Operations",MRO,Miranda Beaudet and Richard Levesque
+FAC124,"Building Maintenance, Repair, and Operations","Facility Maintenance, Repair, and Operations",MRO,Miranda Beaudet and Richard Levesque
+FAC126,"Records Management, Archiving, and Storage",Office,OFF,Tatiana Henry and Sean Corbin
+FAC127,Moving Services,Facilities General,FAC,Tatiana Henry and Sean Corbin
+FAC131,Equipment Rental,Facilities General,FAC,Tatiana Henry and Sean Corbin
+GRO38,Prime Grocers,GRO - Food and Food Service Supplies,GRO,Michael Barry and Kelly Minichello
+GRO39,"Drinking Water, General and Emergency Services",GRO - Food and Food Service Supplies,GRO,Michael Barry and Kelly Minichello
+GRO40,Foodservice Supplies and Equipment,GRO - Food and Food Service Supplies,GRO,Michael Barry and Kelly Minichello
+GRO41,Dairy Products and Baked Goods,GRO - Food and Food Service Supplies,GRO,Michael Barry and Kelly Minichello
+GRO42,K-12 School Nutrition Products,GRO - Food and Food Service Supplies,GRO,Michael Barry and Kelly Minichello
+HLS06,"Homeland Security, Public Safety, and Traffic Safety Supplies",Public Safety and Security,PSE,Sonia Castro and Tina Sang
+HSP44,Medical Commodities,"Health, Medical, and Lab",MED,Sonia Castro and Tina Sang
+HSP45,Laboratory Supplies and Equipment,"Health, Medical, and Lab",MED,Sonia Castro and Tina Sang
+ITC71,"Security, Surveillance, Monitoring, and Access Control Systems",IT Equipment and Services,ITE,Jessica Ofurie
+ITC73,IT Hardware and Services,IT Equipment and Services,ITE,Jessica Ofurie
+ITC80,"Imaging Devices, Supplies, and Services",IT Equipment and Services,ITE,Jessica Ofurie
+ITC83,IT Asset Lease Services,Financial Services,FIN,Kelly Thompson Clark and Gerard Dawson
+ITE001,"Multi-Function Devices and Related Software, Services, and Cloud Services",IT Equipment and Services,ITE,Jessica Ofurie
+ITS60,Cloud Solutions,IT Software and Services,ITS,Joshua Flanagan-Lanier and Kerri Quinn
+ITS64,Oracle Software and Services,IT Software and Services,ITS,Joshua Flanagan-Lanier and Kerri Quinn
+ITS75,Software and Services,IT Software and Services,ITS,Joshua Flanagan-Lanier and Kerri Quinn
+ITS77,IT Staff Augmentation,IT Software and Services,ITS,Joshua Flanagan-Lanier and Kerri Quinn
+ITS78,Data and Cybersecurity,IT Software and Services,ITS,Joshua Flanagan-Lanier and Kerri Quinn
+ITS80,Information Technology Independent Research Services,IT Software and Services,ITS,Joshua Flanagan-Lanier and Kerri Quinn
+ITS81,IT Project Services/GIS,IT Software and Services,ITS,Joshua Flanagan-Lanier and Kerri Quinn
+ITS82,IT Accessibility Services,IT Software and Services,ITS,Joshua Flanagan-Lanier and Kerri Quinn
+ITS87,IT Staff Augmentation,IT Software and Services,ITS,Joshua Flanagan-Lanier and Kerri Quinn
+ITT72Category 1,Cellular Services & Devices,Telecommunications and Networking,ITT,Jessica Ofurie
+ITT72 Category 1 PSGW,Public Safety Grade Wireless,Telecommunications and Networking,ITT,Jessica Ofurie
+ITT72 Category 2-9,"Network Services, Communications Services & Related Equipment",Telecommunications and Networking,ITT,Jessica Ofurie
+MED56,Pharmaceutical Prime Vendor & Specialty Pharmaceuticals,"Health, Medical, and Lab",MED,Sonia Castro and Tina Sang
+MRO001,"Floor Coverings and Accessories, Floor Covering Installation, Maintenance and Repair","Facility Maintenance, Repair, and Operations",MRO,Miranda Beaudet and Richard Levesque
+OFF48,"Print, Copy & Mail Services, and Printed Promotional Products",Office,OFF,Tatiana Henry and Sean Corbin
+OFF50,"Audio, Video, Multimedia Presentation Equipment",IT Equipment and Services,ITE,Sean Corbin and Tatiana Henry
+OFF51,"School Instructional, Arts & Crafts, Recreational and Therapeutic Supplies",Office,OFF,Tatiana Henry and Sean Corbin
+OFF52,"Office, School and Library Furniture",Facilities General,FAC,Tatiana Henry and Sean Corbin
+OFF53,Office Supplies,Office,OFF,Tatiana Henry and Sean Corbin
+OFF54,"Postage and Mail Processing Equipment, Accessories, Service & Supplies",Office,OFF,Tatiana Henry and Sean Corbin
+PRF69,Facilities Engineering Services,Sustainable Facilities Consulting Services,SFC,Hayley Lebert and Gerard Dawson
+PRF70,"Advertising, Marketing and Event Planning Services",Professional Services,PRF,Hayley Lebert and Gerard Dawson
+PRF71,Enterprise Temporary Help Services,Professional Services,PRF,Hayley Lebert and Gerard Dawson
+PRF72,Debt Collection Services,Financial Services,FIN,Kelly Thompson Clark and Gerard Dawson
+PRF73,Payment Data & Payment Card Industry (PCI) Compliance Services,Financial Services,FIN,Kelly Thompson Clark and Gerard Dawson
+PRF74,"Energy, Climate Action, and Facility Advisory Services",Sustainable Facilities Consulting Services,SFC,Hayley Lebert and Gerard Dawson
+PRF75,Foreign Language Interpretation and Translation Services,Professional Services,PRF,Hayley Lebert and Gerard Dawson
+PRF76,"Management Consultants, Program Coordinators and Planners Services",Professional Services,PRF,Hayley Lebert and Gerard Dawson
+PRF77,Professional Environmental and Consulting Services,Sustainable Facilities Consulting Services,SFC,Hayley Lebert and Gerard Dawson
+PRF78,"Audit, Accounting, Compliance, & Revenue Enhancement Services",Financial Services,FIN,Kelly Thompson Clark and Gerard Dawson
+PRF79,Purchase Card (Pcard Program),Financial Services,FIN,Kelly Thompson Clark and Gerard Dawson
+PRF80,Technology Based Behavioral Health Services,Professional Services,PRF,Hayley Lebert and Gerard Dawson
+PRF81,Electronic Payment Processing,Financial Services,FIN,Kelly Thompson Clark and Gerard Dawson
+PRF82,"Electronic Payments Processing, American Express Card Services",Financial Services,FIN,Kelly Thompson Clark and Gerard Dawson
+PRF84,Electronic Payment Solutions,Financial Services,FIN,Kelly Thompson Clark and Gerard Dawson
+PRF85,Enterprise Temporary Help Services,Professional Services,PRF,Hayley Lebert and Gerard Dawson
+PRF86,"Advertising, Marketing and Event Planning Services",Professional Services,PRF,Hayley Lebert and Gerard Dawson
+PSE01,Public Safety Equipment and Two-Way Radio,Public Safety and Security,PSE,Sonia Castro and Tina Sang
+PSE02,Disaster Debris Monitoring Services,Public Safety and Security,PSE,Sonia Castro and Tina Sang
+PSE03,Disaster Debris Management Services,Public Safety and Security,PSE,Sonia Castro and Tina Sang
+TRD01,"Boilers; Drains; Electrical; Fencing; General Contracting; Generator/Turbine; Glass/Window/Doors; HVAC/Sheet Metal; Painting; Plumbing Solar Array Inspection, Repair Services",Tradespersons,TRD,Miranda Beaudet and Richard Levesque
+TRD02,Asphalt Paving; Carpentry; Excavation; Masonry; Septic Services,Tradespersons,TRD,Miranda Beaudet and Richard Levesque
+TRD03,Elevator; Exhaust Services; Fire Detection; Fire Suppression; Overhead Doors; Signage; Welding Services,Tradespersons,TRD,Miranda Beaudet and Richard Levesque
+TRD04,Cleaning Restoration;Compressor;Kitchen Exhaust; Pump & Motor; Roofing; Biohazardous Cite Cleaning Services,Tradespersons,TRD,Miranda Beaudet and Richard Levesque
+VEH110,Light and Medium Duty Vehicles,Vehicle Acquisition and Maintenance,VEH,Kelly Thompson Clark
+VEH111,"Heavy Duty Vehicles, Road Maintenance and Construction Equipment",Vehicle Acquisition and Maintenance,VEH,Kelly Thompson Clark
+VEH113,Fleet Management Services,Vehicle Fleet Management,VFM,Kelly Thompson Clark
+VEH114,"Automotive Parts, Paint, Refined Motor Oil, Lubricants, and Other Fluids",Vehicle Acquisition and Maintenance,VEH,Kelly Thompson Clark
+VEH115,Vehicle Parts Inventory Management,Vehicle Fleet Management,VFM,Kelly Thompson Clark
+VEH116,Telematics,Vehicle Fleet Management,VFM,Kelly Thompson Clark
+VEH118,Fleet Management Software (FMS),Vehicle Fleet Management,VFM,Kelly Thompson Clark
+VEH119,Road Salt,Facility Landscaping,LND,Sean Corbin and Tatiana Henry
+VEH120,"Tires, Tubes, and Services",Vehicle Acquisition and Maintenance,VEH,Kelly Thompson Clark
+VEH121,Vehicle Rentals,Vehicle Acquisition and Maintenance,VEH,Kelly Thompson Clark
+VEH122,"Advanced Vehicle Technology Equipment, Supplies and Services",Vehicle Acquisition and Maintenance,VFM,Kelly Thompson Clark
+VEH123,Fuel and EV Charging Cards,Vehicle Fleet Management,VFM,Kelly Thompson Clark
+WMR001,"Hazardous/Universal, Medical, and Electronic Waste Disposal and Emergency Response",Waste Management and Recycling,WMR,Sean Corbin and Tatiana Henry

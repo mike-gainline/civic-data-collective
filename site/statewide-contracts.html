@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statewide Contracts — Civic Data Collective</title>
+  <meta name="description" content="Browse Massachusetts statewide contracts (SWCs) by category. Search vendors, see spending data, and find contract details — all from public COMMBUYS data.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── SWC Explorer styles ── */
+    .swc-toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .swc-search {
+      flex: 1 1 260px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: .95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .swc-search:focus { border-color: var(--navy); }
+    .swc-filter {
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: .9rem;
+      font-family: inherit;
+      background: white;
+      cursor: pointer;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .swc-filter:focus { border-color: var(--navy); }
+    .swc-results-count {
+      font-size: .85rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Contract cards */
+    .contract-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      background: white;
+      overflow: hidden;
+    }
+    .contract-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background .1s;
+    }
+    .contract-header:hover { background: var(--bg); }
+    .contract-num {
+      font-family: monospace;
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--navy-pale, #eef2f8);
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .contract-title-wrap { flex: 1; min-width: 0; }
+    .contract-title {
+      font-size: .95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .contract-meta {
+      font-size: .8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .contract-stats {
+      display: flex;
+      gap: 16px;
+      flex-shrink: 0;
+      align-items: center;
+    }
+    .stat-pill {
+      font-size: .8rem;
+      color: var(--text-mid);
+      white-space: nowrap;
+    }
+    .stat-pill strong { color: var(--text); }
+    .chevron {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-muted);
+      transition: transform .2s;
+    }
+    .contract-card.open .chevron { transform: rotate(180deg); }
+
+    /* Vendor table */
+    .vendor-panel {
+      display: none;
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .contract-card.open .vendor-panel { display: block; }
+    .vendor-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+    }
+    .vendor-table th {
+      background: var(--bg);
+      padding: 8px 12px;
+      text-align: left;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--text-mid);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .vendor-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .vendor-table tr:last-child td { border-bottom: none; }
+    .vendor-table tr:nth-child(even) { background: rgba(0,0,0,.018); }
+    .vendor-link {
+      color: var(--navy);
+      text-decoration: none;
+      font-size: .8rem;
+    }
+    .vendor-link:hover { text-decoration: underline; }
+    .spent-value { font-variant-numeric: tabular-nums; }
+    .status-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: .72rem;
+      font-weight: 600;
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    /* Category heading */
+    .category-heading {
+      margin: 36px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .category-heading:first-of-type { margin-top: 0; }
+    .cat-badge {
+      font-family: monospace;
+      font-size: .8rem;
+      font-weight: 700;
+      color: white;
+      background: var(--navy);
+      padding: 2px 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .category-heading h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+    .no-results {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-muted);
+    }
+
+    /* Stats bar */
+    .swc-stats {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .swc-stat {
+      text-align: center;
+    }
+    .swc-stat .big-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: block;
+      line-height: 1;
+    }
+    .swc-stat .big-label {
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: block;
+    }
+    .swc-divider { width: 1px; background: var(--border); margin: 0 4px; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────────── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <span>Civic Data <em>Collective</em></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="data.html">The Data</a></li>
+      <li><a href="statewide-contracts.html" class="active">SWC Explorer</a></li>
+      <li class="nav-cta"><a href="about.html#contact">Get Notified</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── Page Hero ───────────────────────────────────────────────── -->
+<header class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Statewide Contracts</span>
+    <h1>Massachusetts Statewide<br>Contract Explorer</h1>
+    <p>Browse all active Statewide Contract (SWC) vendors — pre-negotiated agreements
+    any eligible Massachusetts public entity can use. Data sourced from COMMBUYS,
+    updated <span id="generated-at">recently</span>.</p>
+  </div>
+</header>
+
+<!-- ── Overview Stats ──────────────────────────────────────────── -->
+<section class="section" style="padding-bottom: 0;">
+  <div class="container">
+    <div class="swc-stats" id="swc-stats">
+      <div class="swc-stat">
+        <span class="big-num" id="stat-contracts">—</span>
+        <span class="big-label">Active Contracts</span>
+      </div>
+      <div class="swc-divider"></div>
+      <div class="swc-stat">
+        <span class="big-num" id="stat-vendors">—</span>
+        <span class="big-label">Authorized Vendors</span>
+      </div>
+      <div class="swc-divider"></div>
+      <div class="swc-stat">
+        <span class="big-num" id="stat-categories">—</span>
+        <span class="big-label">Contract Categories</span>
+      </div>
+      <div class="swc-divider"></div>
+      <div class="swc-stat">
+        <span class="big-num" id="stat-spent">—</span>
+        <span class="big-label">Total Dollars Spent (reported)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Explorer ────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="swc-toolbar">
+      <input type="search" id="swc-search" class="swc-search"
+             placeholder="Search contracts or vendors…" aria-label="Search contracts and vendors">
+      <select id="swc-category-filter" class="swc-filter" aria-label="Filter by category">
+        <option value="">All categories</option>
+      </select>
+      <span class="swc-results-count" id="swc-count" aria-live="polite"></span>
+    </div>
+
+    <div id="swc-explorer" aria-label="Statewide contracts list">
+      <p style="color: var(--text-muted); text-align: center; padding: 48px 0;">Loading contract data…</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── What is a SWC ───────────────────────────────────────────── -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="grid-3">
+      <div class="card">
+        <h3>What is a Statewide Contract?</h3>
+        <p style="margin-top: 8px; font-size: .9rem;">
+          Statewide Contracts (SWCs) are pre-negotiated agreements managed by OSD
+          (Operational Services Division) that any eligible Massachusetts public entity
+          — state agencies, cities, towns, school districts, and nonprofits — can use
+          without running their own competitive procurement.
+        </p>
+      </div>
+      <div class="card">
+        <h3>How are these recorded?</h3>
+        <p style="margin-top: 8px; font-size: .9rem;">
+          Each vendor on a Statewide Contract is represented by a Master Blanket
+          Purchase Order (MBPO) in COMMBUYS. This explorer shows all 1,900+ active
+          MBPOs scraped from public COMMBUYS pages, enriched with spending data from
+          the OSD blanket results export (updated quarterly).
+        </p>
+      </div>
+      <div class="card">
+        <h3>Dollars Spent figures</h3>
+        <p style="margin-top: 8px; font-size: .9rem;">
+          Spending figures represent cumulative purchases reported through COMMBUYS.
+          Not all purchases are tracked in COMMBUYS — many agencies purchase against
+          SWCs using paper processes not reflected here. Treat these as lower bounds,
+          not total contract utilization.
+        </p>
+      </div>
+    </div>
+    <div style="margin-top: 32px; text-align: center; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+      <a href="https://www.mass.gov/info-details/find-a-statewide-contract-user-guide" target="_blank" rel="noopener" class="btn btn-outline">
+        Contract User Guides →
+      </a>
+      <a href="data.html" class="btn btn-outline">
+        Download Raw Data →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ──────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <span>Civic Data <em>Collective</em></span>
+        </a>
+        <p>Free, open procurement data for journalists, vendors, and the public.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="data.html">The Data</a></li>
+          <li><a href="statewide-contracts.html">SWC Explorer</a></li>
+          <li><a href="about.html#contact">Get Notified</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Data Sources</h4>
+        <ul>
+          <li><a href="https://www.commbuys.com" target="_blank" rel="noopener">COMMBUYS Portal</a></li>
+          <li><a href="https://www.mass.gov/info-details/find-a-statewide-contract-user-guide" target="_blank" rel="noopener">SWC User Guides</a></li>
+          <li><a href="https://www.mass.gov/doc/statewide-contract-category-crosswalk/download" target="_blank" rel="noopener">Category Crosswalk</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Civic Data Collective. Data sourced from public government records.</span>
+      <span>Not affiliated with the Commonwealth of Massachusetts.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── SWC Explorer ──────────────────────────────────────────────────────────────
+
+let ALL_CONTRACTS = [];
+
+function fmt_dollars(n) {
+  if (!n || n === 0) return '—';
+  if (n >= 1e9) return '$' + (n / 1e9).toFixed(1) + 'B';
+  if (n >= 1e6) return '$' + (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return '$' + (n / 1e3).toFixed(0) + 'K';
+  return '$' + n.toFixed(0);
+}
+
+function parse_date(s) {
+  // Dates come in as MM/DD/YYYY from COMMBUYS
+  if (!s) return '';
+  const m = s.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (m) return m[3] + '-' + m[1] + '-' + m[2];
+  return s.substring(0, 10);
+}
+
+function commbuys_po_url(po) {
+  return 'https://www.commbuys.com/bso/external/purchaseorder/poSummary.sdo?docId=' + encodeURIComponent(po) + '&releaseNbr=0&parentUrl=contract';
+}
+
+function render(contracts) {
+  const container = document.getElementById('swc-explorer');
+  if (!contracts.length) {
+    container.innerHTML = '<div class="no-results"><p>No contracts match your search.</p></div>';
+    document.getElementById('swc-count').textContent = '0 contracts';
+    return;
+  }
+
+  // Group by category
+  const by_cat = {};
+  for (const c of contracts) {
+    const cat = c.category || 'Other';
+    if (!by_cat[cat]) by_cat[cat] = [];
+    by_cat[cat].push(c);
+  }
+
+  const cats = Object.keys(by_cat).sort();
+  let html = '';
+  let total_shown = 0;
+
+  for (const cat of cats) {
+    const items = by_cat[cat];
+    total_shown += items.length;
+    const prefix = items[0].prefix || '';
+    html += `<div class="category-heading">
+      ${prefix ? `<span class="cat-badge">${prefix}</span>` : ''}
+      <h3>${cat || 'Uncategorized'}</h3>
+    </div>`;
+
+    for (const c of items) {
+      const vendor_rows = c.vendors.map(v => `
+        <tr>
+          <td><a href="${commbuys_po_url(v.po)}" target="_blank" rel="noopener" class="vendor-link">${escHtml(v.name)}</a></td>
+          <td style="white-space:nowrap">${escHtml(parse_date(v.begin))}</td>
+          <td style="white-space:nowrap">${escHtml(parse_date(v.end))}</td>
+          <td class="spent-value">${escHtml(v.spent || '—')}</td>
+          <td><span class="status-badge">${escHtml(v.status || 'Active')}</span></td>
+        </tr>`).join('');
+
+      const total_label = c.total_spent > 0 ? fmt_dollars(c.total_spent) : '—';
+
+      html += `
+      <div class="contract-card" data-contract="${escHtml(c.number)}">
+        <div class="contract-header" role="button" tabindex="0"
+             aria-expanded="false" onclick="toggle(this)" onkeydown="keyToggle(event,this)">
+          <span class="contract-num">${escHtml(c.number)}</span>
+          <div class="contract-title-wrap">
+            <div class="contract-title" title="${escHtml(c.title)}">${escHtml(c.title)}</div>
+            <div class="contract-meta">${escHtml(c.category)}</div>
+          </div>
+          <div class="contract-stats">
+            <div class="stat-pill"><strong>${c.vendor_count}</strong> vendors</div>
+            <div class="stat-pill"><strong>${total_label}</strong> spent</div>
+          </div>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+        <div class="vendor-panel" role="region" aria-label="Vendors for ${escHtml(c.number)}">
+          <table class="vendor-table">
+            <thead>
+              <tr>
+                <th>Vendor</th>
+                <th>Begin</th>
+                <th>End</th>
+                <th>Dollars Spent</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>${vendor_rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }
+  }
+
+  container.innerHTML = html;
+  const noun = total_shown === 1 ? 'contract' : 'contracts';
+  document.getElementById('swc-count').textContent = total_shown + ' ' + noun;
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toggle(header) {
+  const card = header.closest('.contract-card');
+  const isOpen = card.classList.toggle('open');
+  header.setAttribute('aria-expanded', String(isOpen));
+}
+
+function keyToggle(e, header) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(header); }
+}
+
+function filter() {
+  const q = document.getElementById('swc-search').value.toLowerCase().trim();
+  const cat = document.getElementById('swc-category-filter').value;
+
+  const filtered = ALL_CONTRACTS.filter(c => {
+    if (cat && c.category !== cat) return false;
+    if (!q) return true;
+    if (c.number.toLowerCase().includes(q)) return true;
+    if (c.title.toLowerCase().includes(q)) return true;
+    if (c.category.toLowerCase().includes(q)) return true;
+    if (c.vendors.some(v => v.name.toLowerCase().includes(q))) return true;
+    return false;
+  });
+  render(filtered);
+}
+
+// Load data
+fetch('swc_data.json')
+  .then(r => r.json())
+  .then(data => {
+    ALL_CONTRACTS = data.contracts || [];
+
+    // Populate stats
+    const total_spent = ALL_CONTRACTS.reduce((s, c) => s + (c.total_spent || 0), 0);
+    const cats = new Set(ALL_CONTRACTS.map(c => c.category).filter(Boolean));
+    document.getElementById('stat-contracts').textContent = data.total_contracts.toLocaleString();
+    document.getElementById('stat-vendors').textContent = data.total_vendors.toLocaleString();
+    document.getElementById('stat-categories').textContent = cats.size;
+    document.getElementById('stat-spent').textContent = fmt_dollars(total_spent);
+    if (data.generated_at) {
+      document.getElementById('generated-at').textContent = 'as of ' + data.generated_at;
+    }
+
+    // Populate category filter
+    const sel = document.getElementById('swc-category-filter');
+    const sorted_cats = [...cats].sort();
+    for (const cat of sorted_cats) {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      sel.appendChild(opt);
+    }
+
+    render(ALL_CONTRACTS);
+  })
+  .catch(err => {
+    document.getElementById('swc-explorer').innerHTML =
+      '<div class="no-results"><p>Could not load contract data. Please try again later.</p></div>';
+    console.error('SWC data load failed:', err);
+  });
+
+document.getElementById('swc-search').addEventListener('input', filter);
+document.getElementById('swc-category-filter').addEventListener('change', filter);
+</script>
+
+</body>
+</html>

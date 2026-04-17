@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Environment
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# Large generated/downloaded data — stored in S3, not git
+downloads/
+extracted_text/
+rag_corpus/
+logs/
+debug/
+manual_review/
+
+# SQLite databases (binary, large, regenerable via init_db.py)
+*.db
+*.db-shm
+*.db-wal
+
+# Scraper resume/state files (machine-local state)
+maleg_full_progress.json
+commbuys_poll_state.json
+
+# Log files
+*.log
+commbuys_cron.log
+
+# Lambda build artifacts (compiled layers and zip packages — rebuilt by deploy.sh)
+aws/rag-stack/build/

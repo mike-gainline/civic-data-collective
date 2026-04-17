@@ -1,0 +1,514 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: "Civic Data Collective RAG pipeline: Lambda query function, index rebuild Lambda, API Gateway HTTP API, S3 corpus bucket, CloudWatch billing alarms ($3/$5), SNS alerts, numpy layer. No OpenSearch — numpy array in S3 costs ~$0.20/month idle vs ~$350/month for OpenSearch Serverless."
+
+Parameters:
+
+  CorpusBucketName:
+    Type: String
+    Default: ''
+    Description: >
+      S3 bucket name. Leave blank to auto-generate as
+      civic-data-rag-corpus-{AccountId}. Must be globally unique if specified.
+
+  AlertEmail:
+    Type: String
+    Description: >
+      Email address for billing alert notifications. You must click the
+      confirmation link AWS sends before alerts will be delivered.
+
+  ApiKey:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+    Description: >
+      Secret token for the /query endpoint. Callers must send this as the
+      x-api-key request header. Generate with: openssl rand -hex 32
+
+  DeployBucket:
+    Type: String
+    Description: >
+      S3 bucket containing the packaged Lambda code and numpy layer.
+      Created and managed by deploy.sh — do not set manually.
+
+  NumpyLayerS3Key:
+    Type: String
+    Default: lambda-layers/numpy-layer.zip
+    Description: S3 key of the numpy Lambda layer zip in DeployBucket.
+
+  QueryCodeS3Key:
+    Type: String
+    Default: lambda/rag_query.zip
+    Description: S3 key of the rag_query Lambda zip in DeployBucket.
+
+  RebuildCodeS3Key:
+    Type: String
+    Default: lambda/rag_rebuild.zip
+    Description: S3 key of the rag_rebuild Lambda zip in DeployBucket.
+
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, staging, prod]
+    Description: Deployment environment tag.
+
+Conditions:
+  UseBucketNameDefault: !Equals [!Ref CorpusBucketName, '']
+
+Resources:
+
+  # ── S3 Corpus Bucket ──────────────────────────────────────────────────────
+  # Stores chunks.jsonl (corpus), embeddings.npy + chunk_meta.json (RAG index).
+  # Private (no public access). AES-256 encrypted at rest.
+  CorpusBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !If
+        - UseBucketNameDefault
+        - !Sub 'civic-data-rag-corpus-${AWS::AccountId}'
+        - !Ref CorpusBucketName
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-old-versions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+              NewerNoncurrentVersions: 5
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: claude-code
+
+  # ── SNS + Billing Alarms ──────────────────────────────────────────────────
+  # SNS is the messaging layer that routes CloudWatch alarm notifications to
+  # your email address. CloudWatch alarms monitor Bedrock spending.
+  BillingAlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: civic-data-bedrock-billing-alerts
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: claude-code
+
+  # NOTE: Email subscription is managed manually (not via CloudFormation) to
+  # avoid the CF subscription lifecycle causing deactivation loops on stack
+  # updates. Subscribe with:
+  #   aws sns subscribe --topic-arn <TopicArn> --protocol email \
+  #     --notification-endpoint mike@gainline.ai --region us-east-1 \
+  #     --profile housing-prototype
+
+  # EARLY WARNING: fires at $3. You have $2 of headroom to investigate.
+  # Billing metrics lag by up to 24 hours — this is a safety net, not a
+  # real-time meter. Check Bedrock console for current-session usage.
+  BedrockEarlyWarningAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: civic-data-bedrock-early-warning-3usd
+      AlarmDescription: >
+        EARLY WARNING: Estimated Bedrock charges have reached $3.00.
+        You have $2 remaining before the action threshold.
+      Namespace: AWS/Billing
+      MetricName: EstimatedCharges
+      Dimensions:
+        - Name: ServiceName
+          Value: AmazonBedrock
+      Statistic: Maximum
+      Period: 86400
+      EvaluationPeriods: 1
+      Threshold: 3.00
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:   [!Ref BillingAlertTopic]
+      OKActions:      [!Ref BillingAlertTopic]
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: claude-code
+
+  # HARD STOP: fires at $5. At ~$0.002/query, reaching $5 requires ~2,500
+  # queries — far more than typical dev volume. If this fires, investigate.
+  BedrockActionAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: civic-data-bedrock-action-threshold-5usd
+      AlarmDescription: >
+        ACTION REQUIRED: Estimated Bedrock charges have reached $5.00.
+        Stop Bedrock usage immediately and investigate the cause.
+      Namespace: AWS/Billing
+      MetricName: EstimatedCharges
+      Dimensions:
+        - Name: ServiceName
+          Value: AmazonBedrock
+      Statistic: Maximum
+      Period: 86400
+      EvaluationPeriods: 1
+      Threshold: 5.00
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:   [!Ref BillingAlertTopic]
+      OKActions:      [!Ref BillingAlertTopic]
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: claude-code
+
+  # ── numpy Lambda Layer ────────────────────────────────────────────────────
+  # numpy is not included in the Lambda Python 3.12 runtime. This layer
+  # packages the manylinux (Linux-compatible) numpy wheel built by deploy.sh.
+  # The layer is shared by both Lambda functions.
+  NumpyLayer:
+    Type: AWS::Lambda::LayerVersion
+    Properties:
+      LayerName: civic-data-numpy
+      Description: numpy for Python 3.12 (manylinux2014_x86_64 wheel)
+      Content:
+        S3Bucket: !Ref DeployBucket
+        S3Key: !Ref NumpyLayerS3Key
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [x86_64]
+
+  # ── IAM Role — RAG Query Lambda ───────────────────────────────────────────
+  # Least-privilege: read the RAG index from S3, call Bedrock for embedding
+  # and generation, write Lambda logs to CloudWatch.
+  RagQueryRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'civic-data-rag-query-${AWS::Region}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: CorpusRead
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadIndexFromS3
+                Effect: Allow
+                Action: [s3:GetObject]
+                Resource:
+                  - !Sub '${CorpusBucket.Arn}/rag/*'
+        - PolicyName: BedrockInvoke
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # Bedrock cross-region inference profiles (us.* model IDs used by Converse API)
+              # route requests across multiple regions. IAM requires a wildcard resource
+              # because the underlying foundation model ARNs span us-east-1, us-west-2, etc.
+              # Tighten this to specific model ARNs if compliance requires it.
+              - Sid: BedrockInvokeAll
+                Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource: '*'
+        - PolicyName: Logging
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/civic-data-rag-query:*'
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: claude-code
+
+  # ── IAM Role — RAG Rebuild Lambda ─────────────────────────────────────────
+  # Can read chunks.jsonl AND write embeddings/metadata back to S3.
+  # Only needs Titan Embeddings (not generation models).
+  RagRebuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'civic-data-rag-rebuild-${AWS::Region}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: CorpusReadWrite
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadCorpus
+                Effect: Allow
+                Action: [s3:GetObject]
+                Resource: !Sub '${CorpusBucket.Arn}/corpus/*'
+              - Sid: WriteIndex
+                Effect: Allow
+                Action: [s3:PutObject]
+                Resource: !Sub '${CorpusBucket.Arn}/rag/*'
+        - PolicyName: BedrockEmbed
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: TitanEmbeddingsOnly
+                Effect: Allow
+                Action: [bedrock:InvokeModel]
+                Resource: '*'
+        - PolicyName: Logging
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/civic-data-rag-rebuild:*'
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: claude-code
+
+  # ── CloudWatch Log Groups ─────────────────────────────────────────────────
+  # Explicit log groups with a 14-day retention policy. Without this,
+  # Lambda creates log groups automatically with no expiry (logs accumulate
+  # indefinitely and can add a few cents/month over time).
+  QueryLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/civic-data-rag-query
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: ManagedBy
+          Value: claude-code
+
+  RebuildLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/civic-data-rag-rebuild
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: ManagedBy
+          Value: claude-code
+
+  # ── RAG Query Lambda ──────────────────────────────────────────────────────
+  # Handles POST /query. Downloads and caches the embedding index from S3 on
+  # cold start. 1024 MB memory gives the embeddings.npy (~1.5 MB for 386
+  # chunks) plenty of headroom along with numpy + boto3 overhead.
+  RagQueryFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: QueryLogGroup
+    Properties:
+      FunctionName: civic-data-rag-query
+      Runtime: python3.12
+      Handler: handler.lambda_handler
+      Role: !GetAtt RagQueryRole.Arn
+      Code:
+        S3Bucket: !Ref DeployBucket
+        S3Key: !Ref QueryCodeS3Key
+      Layers:
+        - !Ref NumpyLayer
+      Timeout: 60
+      MemorySize: 1024
+      Environment:
+        Variables:
+          CORPUS_BUCKET:  !Ref CorpusBucket
+          API_KEY:        !Ref ApiKey
+          EMBEDDINGS_KEY: rag/embeddings.npy
+          META_KEY:       rag/chunk_meta.json
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: claude-code
+
+  # ── RAG Rebuild Lambda ────────────────────────────────────────────────────
+  # Invoked manually (never on a schedule) to regenerate embeddings after
+  # the corpus changes. 15-minute timeout handles up to ~3,600 chunks at
+  # 0.5s/chunk. 512 MB memory handles the numpy array accumulation in memory.
+  RagRebuildFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: RebuildLogGroup
+    Properties:
+      FunctionName: civic-data-rag-rebuild
+      Runtime: python3.12
+      Handler: handler.lambda_handler
+      Role: !GetAtt RagRebuildRole.Arn
+      Code:
+        S3Bucket: !Ref DeployBucket
+        S3Key: !Ref RebuildCodeS3Key
+      Layers:
+        - !Ref NumpyLayer
+      Timeout: 900
+      MemorySize: 512
+      Environment:
+        Variables:
+          CORPUS_BUCKET:  !Ref CorpusBucket
+          CHUNKS_KEY:     corpus/chunks.jsonl
+          EMBEDDINGS_KEY: rag/embeddings.npy
+          META_KEY:       rag/chunk_meta.json
+      Tags:
+        - Key: Project
+          Value: civic-data-collective
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: claude-code
+
+  # ── API Gateway HTTP API ──────────────────────────────────────────────────
+  # HTTP API (not REST API) — cheaper ($1/million vs $3.50/million requests)
+  # and simpler for this use case. API key validation is handled by the Lambda
+  # function itself (x-api-key header check) rather than API Gateway natively,
+  # which avoids REST API's usage plan complexity.
+  #
+  # CORS is configured here so browsers can call the API directly from
+  # civicdatacollective.org when the public web interface is built.
+  RagHttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: civic-data-rag-api
+      ProtocolType: HTTP
+      Description: COMMBUYS RAG query endpoint for Civic Data Collective
+      CorsConfiguration:
+        AllowOrigins: ['*']
+        AllowMethods: ['POST', 'OPTIONS']
+        AllowHeaders: ['Content-Type', 'x-api-key']
+        MaxAge: 300
+      Tags:
+        Project: civic-data-collective
+        Environment: !Ref Environment
+        ManagedBy: claude-code
+
+  RagQueryIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref RagHttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt RagQueryFunction.Arn
+      PayloadFormatVersion: '2.0'
+
+  RagQueryRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref RagHttpApi
+      RouteKey: 'POST /query'
+      Target: !Sub 'integrations/${RagQueryIntegration}'
+
+  RagApiStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref RagHttpApi
+      StageName: '$default'
+      AutoDeploy: true
+      Tags:
+        Project: civic-data-collective
+        ManagedBy: claude-code
+
+  # Lambda invoke permission for API Gateway
+  RagQueryApiPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref RagQueryFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${RagHttpApi}/*/*'
+
+  # ── Legacy IAM Policy (reference only) ───────────────────────────────────
+  # Documents minimum Bedrock permissions needed to run the pipeline locally.
+  # Not attached to anything — included as a reference for creating a
+  # least-privilege role for local dev or EC2 deployment.
+  BedrockRagPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: civic-data-bedrock-rag-minimal
+      Description: "Minimum permissions for the Civic Data Collective RAG pipeline. Bedrock InvokeModel, S3 corpus bucket read/write."
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: BedrockInvokeEmbeddingAndGeneration
+            Effect: Allow
+            Action: [bedrock:InvokeModel]
+            Resource:
+              - !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.titan-embed-text-v2:0'
+              - !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/meta.llama3-1-8b-instruct-v1:0'
+              - !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/meta.llama3-1-70b-instruct-v1:0'
+              - !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/anthropic.claude-3-haiku-20240307-v1:0'
+              - !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/anthropic.claude-3-5-sonnet-20241022-v2:0'
+          - Sid: CorpusBucketReadWrite
+            Effect: Allow
+            Action: [s3:GetObject, s3:PutObject, s3:DeleteObject, s3:ListBucket]
+            Resource:
+              - !GetAtt CorpusBucket.Arn
+              - !Sub '${CorpusBucket.Arn}/*'
+
+Outputs:
+
+  ApiUrl:
+    Description: HTTPS endpoint for RAG queries (POST /query)
+    Value: !Sub 'https://${RagHttpApi}.execute-api.${AWS::Region}.amazonaws.com/query'
+    Export:
+      Name: !Sub '${AWS::StackName}-ApiUrl'
+
+  CorpusBucketName:
+    Description: S3 bucket for corpus and embeddings
+    Value: !Ref CorpusBucket
+    Export:
+      Name: !Sub '${AWS::StackName}-CorpusBucketName'
+
+  RagQueryFunctionArn:
+    Description: ARN of the RAG query Lambda function
+    Value: !GetAtt RagQueryFunction.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-RagQueryFunctionArn'
+
+  RagRebuildFunctionArn:
+    Description: ARN of the index rebuild Lambda function
+    Value: !GetAtt RagRebuildFunction.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-RagRebuildFunctionArn'
+
+  BillingAlertTopicArn:
+    Description: SNS topic ARN for billing alerts
+    Value: !Ref BillingAlertTopic
+    Export:
+      Name: !Sub '${AWS::StackName}-BillingAlertTopicArn'
+
+  BedrockRagPolicyArn:
+    Description: ARN of the minimal Bedrock IAM policy (for local dev reference)
+    Value: !Ref BedrockRagPolicy
+    Export:
+      Name: !Sub '${AWS::StackName}-BedrockRagPolicyArn'
+
+  CostEstimate:
+    Description: Estimated monthly cost (excluding Bedrock query charges)
+    Value: 'S3: ~$0.001/mo | Lambda+APIGW: ~$0.001/mo | CloudWatch alarms: ~$0.20/mo | TOTAL IDLE: ~$0.20/mo + ~$0.002/query'
