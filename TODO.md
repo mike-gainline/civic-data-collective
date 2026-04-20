@@ -259,7 +259,30 @@
 
 ---
 
+## Long-term / vision
+
+- [ ] **Plain-language query interface across procurement and legislative data**
+  The long-term goal: a natural-language query layer that lets users ask questions
+  like "what contracts authorize this spending?" across COMMBUYS and MA Legislature
+  data simultaneously. Requires a cross-corpus RAG or structured query layer that
+  understands the relationship between legislation (authorizes spending) and
+  contracts (execute it). Deferred until both corpora are stable and well-indexed.
+
+- [ ] **Cross-reference legislation → contracts**
+  MA Legislature bills that authorize spending (appropriations, bond bills) should
+  be linkable to the COMMBUYS procurements that execute them. Design pattern TBD —
+  likely keyword/agency matching + manual curation for key contracts.
+
+---
+
 ## Deferred / low priority
+
+- [ ] **DynamoDB migration**
+  Currently using SQLite (`data/commbuys.db`, `data/maleg.db`). DynamoDB migration
+  deferred — SQLite is sufficient for current single-machine, single-user scale.
+  Revisit if data grows beyond single-machine size, if multi-user access is needed,
+  or if the project is adopted by an agency with hosted infrastructure.
+
 
 - [ ] **Cloudflare fallback**
   Cloudflare Browser Rendering API (CF_ACCOUNT_ID, CF_API_TOKEN) was tested in Phase 0
