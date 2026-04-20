@@ -201,7 +201,7 @@
   - **about.html**: Current Status updated to mention MBPO + CTHRU data, roadmap updated
     (Awards Tracking → Live, More Agencies → Live with statewide note, new Statewide Contracts card).
   - **sync_site_to_s3.sh**: New script to sync site/ → S3 website bucket with CloudFront
-    invalidation. Run after refreshing AWS SSO: `aws sso login --profile housing-prototype`
+    invalidation. Run after refreshing AWS SSO: `aws sso login --profile $AWS_PROFILE`
 
 - [x] **commbuys_poll.py — Change detection audit trail** ✓ (2026-04-02)
   Built change detection polling script per `docs/POLLING_PLAN.md`.
@@ -259,7 +259,30 @@
 
 ---
 
+## Long-term / vision
+
+- [ ] **Plain-language query interface across procurement and legislative data**
+  The long-term goal: a natural-language query layer that lets users ask questions
+  like "what contracts authorize this spending?" across COMMBUYS and MA Legislature
+  data simultaneously. Requires a cross-corpus RAG or structured query layer that
+  understands the relationship between legislation (authorizes spending) and
+  contracts (execute it). Deferred until both corpora are stable and well-indexed.
+
+- [ ] **Cross-reference legislation → contracts**
+  MA Legislature bills that authorize spending (appropriations, bond bills) should
+  be linkable to the COMMBUYS procurements that execute them. Design pattern TBD —
+  likely keyword/agency matching + manual curation for key contracts.
+
+---
+
 ## Deferred / low priority
+
+- [ ] **DynamoDB migration**
+  Currently using SQLite (`data/commbuys.db`, `data/maleg.db`). DynamoDB migration
+  deferred — SQLite is sufficient for current single-machine, single-user scale.
+  Revisit if data grows beyond single-machine size, if multi-user access is needed,
+  or if the project is adopted by an agency with hosted infrastructure.
+
 
 - [ ] **Cloudflare fallback**
   Cloudflare Browser Rendering API (CF_ACCOUNT_ID, CF_API_TOKEN) was tested in Phase 0
