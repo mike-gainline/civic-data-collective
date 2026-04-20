@@ -138,7 +138,7 @@ Format roughly follows [Keep a Changelog](https://keepachangelog.com/).
   category filter, full-text search, expandable vendor lists; data file
   `site/swc_data.json` (324 KB, generated from MBPO table + crosswalk)
 - `sync_site_to_s3.sh` — syncs `site/` → S3 website bucket with CloudFront
-  invalidation; run after `aws sso login --profile housing-prototype`
+  invalidation; run after `aws sso login --profile $AWS_PROFILE`
 
 ---
 

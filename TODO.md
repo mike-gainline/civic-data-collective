@@ -201,7 +201,7 @@
   - **about.html**: Current Status updated to mention MBPO + CTHRU data, roadmap updated
     (Awards Tracking → Live, More Agencies → Live with statewide note, new Statewide Contracts card).
   - **sync_site_to_s3.sh**: New script to sync site/ → S3 website bucket with CloudFront
-    invalidation. Run after refreshing AWS SSO: `aws sso login --profile housing-prototype`
+    invalidation. Run after refreshing AWS SSO: `aws sso login --profile $AWS_PROFILE`
 
 - [x] **commbuys_poll.py — Change detection audit trail** ✓ (2026-04-02)
   Built change detection polling script per `docs/POLLING_PLAN.md`.
