@@ -56,7 +56,7 @@ state-of-play, and `TODO.md` for the task list.
 # Activate the venv
 source .venv/bin/activate
 
-# Run the daily pipeline manually (normally runs via cron)
+# Run the daily pipeline manually (normally runs via launchd at 7am)
 ./commbuys_daily.sh
 
 # Scrape MA Legislature incrementally (skips known bills)
@@ -127,9 +127,26 @@ Reference docs (public):
   full table scan and times out. Plain `encumbrance_id like '%ITS60%'` uses
   the index and returns in <1s. SWC contract numbers are embedded mid-string
   in `encumbrance_id`.
-- **Cron log path:** `commbuys_daily.sh` cron logs must go to
-  `~/commbuys_cron.log`, NOT to the external drive. macOS Full Disk Access
-  restrictions prevent `/usr/sbin/cron` from writing to external volumes.
+- **Scheduler log path:** `commbuys_daily.sh` logs go to `~/commbuys_cron.log`.
+  Scheduling is via launchd LaunchAgents (not cron) — plists live in
+  `~/Library/LaunchAgents/org.civicdatacollective.*.plist`.
+- **launchd + external volume requires Full Disk Access (as of macOS 26):**
+  launchd agents that read/exec files on the external volume
+  (`/Volumes/Gainline-EXT`) are blocked by the kernel Sandbox/System Policy
+  unless the *specific binary* has Full Disk Access
+  (System Settings → Privacy & Security → Full Disk Access). This isn't
+  optional and isn't project-specific — it broke silently for ~3 months
+  (2026-04-24 to 2026-07-19) with no alerting. Grant it to:
+  - `/bin/bash` (used by `commbuys-daily` / `commbuys-fullsync`)
+  - the venv's Python binary, e.g. `.venv/bin/python3.14` (used by
+    `commbuys-poll-tier2` / `maleg-weekly`)
+  Symptom for bash-based jobs: `Operation not permitted` / `getcwd: cannot
+  access parent directories` in `~/commbuys_cron.log`. Symptom for
+  Python-based jobs: **total silence** in the log (the interpreter can't
+  even be spawned, so nothing gets written) and `launchctl list` shows a
+  nonzero last-exit-status with no PID. Check both `launchctl list | grep
+  civicdatacollective` (a `-` in the PID column means not currently
+  running) and the log tails, not just one or the other.
 - **MBPO distributor section parsing:** identified by
   `<td class="sectionHeader-02">`. Restrict BeautifulSoup searches to this
   class — otherwise the outer page wrapper `<td>` matches and returns the
