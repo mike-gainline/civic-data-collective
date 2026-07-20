@@ -26,6 +26,18 @@ manual_review/
 *.db-shm
 *.db-wal
 
+# Scraper output CSVs/HTML reports — may contain PII from real bid/quote
+# records (vendor contact emails, phone numbers). Regenerable from the
+# scrapers; canonical public copy is synced to S3, not git. These were
+# tracked from the initial commit through 2026-07-20; see TODO.md
+# "Deferred / low priority" for the still-open question of whether that
+# historical snapshot needs purging from git history too.
+data/*.csv
+data/*.html
+/maleg_bills.csv
+/maleg_bills_report.html
+tests/test_results.csv
+
 # Scraper resume/state files (machine-local state)
 maleg_full_progress.json
 commbuys_poll_state.json
