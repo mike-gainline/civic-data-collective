@@ -260,17 +260,25 @@ print(f'{cost:.4f}')
   log "Estimated embed cost: \$$COST"
 
   if python3 -c "import sys; sys.exit(0 if float('$COST') < 1.0 else 1)" 2>/dev/null; then
-    echo "y" | python3 -u "${SCRIPT_DIR}/embed_corpus.py" \
+    if echo "y" | python3 -u "${SCRIPT_DIR}/embed_corpus.py" \
       --force \
       --profile "$AWS_PROFILE" \
-      2>&1 | tee -a "$LOG_FILE"
-    log "Embedding complete."
+      2>&1 | tee -a "$LOG_FILE"; then
+      log "Embedding complete."
 
-    log "Uploading corpus to S3..."
-    python3 -u "${SCRIPT_DIR}/upload_corpus.py" \
-      --profile "$AWS_PROFILE" \
-      2>&1 | tee -a "$LOG_FILE"
-    log "Corpus uploaded."
+      log "Uploading corpus to S3..."
+      python3 -u "${SCRIPT_DIR}/upload_corpus.py" \
+        --profile "$AWS_PROFILE" \
+        2>&1 | tee -a "$LOG_FILE"
+      log "Corpus uploaded."
+    else
+      log "WARNING: embed_corpus.py exited non-zero (too many failed embeddings, or a"
+      log "hard error — check the FAILED lines above, e.g. expired AWS SSO session)."
+      log "Skipping S3 upload — local rag_corpus/ files were written for inspection,"
+      log "but the corpus was NOT published. Fix the issue and re-run manually:"
+      log "  python3 embed_corpus.py --force --profile $AWS_PROFILE"
+      log "  python3 upload_corpus.py --profile $AWS_PROFILE"
+    fi
   else
     log "WARNING: Embed cost \$$COST >= \$1.00. Skipping embedding — review manually."
   fi

@@ -13,6 +13,15 @@ This script is idempotent: if embeddings.npy already exists and has the same
 number of rows as chunks.jsonl, it will skip re-embedding and exit. Use
 --force to re-embed everything.
 
+Exit codes:
+  0 — success (failure rate within --max-failure-rate)
+  1 — corpus file missing/empty
+  3 — too many individual embedding calls failed (rate > --max-failure-rate);
+      embeddings.npy/chunk_meta.json are still written locally for inspection,
+      but callers (e.g. commbuys_daily.sh) MUST NOT publish/upload the corpus
+      on this exit code — it contains zero-vector placeholders for the
+      failures and would degrade production search quality.
+
 Cost estimate (printed before any API calls are made):
   386 chunks × ~665 tokens each = ~257K tokens × $0.00002/1K = ~$0.005
 
@@ -31,6 +40,7 @@ import time
 from pathlib import Path
 
 import boto3
+import boto3.session
 import numpy as np
 from botocore.exceptions import ClientError
 
@@ -109,6 +119,11 @@ def main() -> None:
                         help=f"Output .npy embeddings file (default: {EMBEDDINGS_FILE})")
     parser.add_argument("--meta", default=str(META_FILE), metavar="PATH",
                         help=f"Output chunk metadata JSON file (default: {META_FILE})")
+    parser.add_argument("--max-failure-rate", type=float, default=0.02, metavar="RATE",
+                        help="Abort with exit code 3 if the fraction of chunks that "
+                             "failed to embed exceeds this (default: 0.02 = 2%%). "
+                             "Local output files are still written; callers should "
+                             "treat a nonzero exit as 'do not upload'.")
     args = parser.parse_args()
 
     corpus_file     = Path(args.corpus)
@@ -170,7 +185,6 @@ def main() -> None:
     # ── Initialize Bedrock client ────────────────────────────────────────────
     session_kwargs: dict = {"region_name": args.region}
     if args.profile:
-        import boto3.session
         session = boto3.session.Session(profile_name=args.profile, region_name=args.region)
         bedrock = session.client("bedrock-runtime")
     else:
@@ -225,15 +239,29 @@ def main() -> None:
 
     # ── Summary ──────────────────────────────────────────────────────────────
     succeeded = len(chunks) - len(failed_indices)
+    failure_rate = len(failed_indices) / len(chunks) if chunks else 0.0
     print(f"\n{'─'*50}")
     print(f"  Embedded:  {succeeded}/{len(chunks)} chunks")
     if failed_indices:
-        print(f"  Failed:    {len(failed_indices)} (zero vectors — will not be retrieved)")
+        print(f"  Failed:    {len(failed_indices)} ({failure_rate:.1%}) "
+              f"(zero vectors — will not be retrieved)")
         for idx in failed_indices:
             print(f"    • {chunks[idx].get('chunk_id', idx)}")
     print(f"  Index:     {embeddings_file}  "
           f"(shape: {embeddings_array.shape[0]} × {embeddings_array.shape[1]})")
     print(f"  Metadata:  {meta_file}")
+
+    if failure_rate > args.max_failure_rate:
+        print(f"\n{'='*60}")
+        print(f"  ERROR: failure rate {failure_rate:.1%} exceeds "
+              f"--max-failure-rate {args.max_failure_rate:.1%}")
+        print(f"  Local files above were written for inspection, but this")
+        print(f"  corpus must NOT be uploaded — it contains zero-vector")
+        print(f"  placeholders for the failed chunks. Fix the underlying")
+        print(f"  problem (check the FAILED lines above) and re-run.")
+        print(f"{'='*60}")
+        sys.exit(3)
+
     print(f"\n  Run queries with:")
     print(f"  python3 query_rag.py \"Which EOHLC bids are currently open?\"")
 
