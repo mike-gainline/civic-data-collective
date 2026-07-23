@@ -2,6 +2,17 @@
 
 ## Immediate / next session
 
+- [ ] **Give scheduled jobs their own AWS credentials (2026-07-23)**
+  `commbuys-daily`/`commbuys-fullsync` authenticate via the interactive
+  `housing-prototype` SSO profile, which can't be refreshed by a headless
+  launchd job. Failed 3 days straight (2026-07-21 to 2026-07-23) because
+  the session expired before the 7am run. `sync_to_s3.py` now fails
+  gracefully instead of crashing the whole script, but that just means
+  sync gets skipped, not that it happens. Full plan (exact IAM scope,
+  steps, and a ready-to-use execution prompt) in
+  `docs/AWS_AUTOMATION_CREDENTIALS_PLAN.md` — hand that prompt to Claude
+  Code when ready to implement.
+
 - [x] **Verify cron pipeline is healthy** ✓ (2026-04-01)
   Dry run confirmed pipeline works end-to-end. No cron log exists yet — machine was
   asleep at 7am. Next 7am run will confirm fully automated flow.
