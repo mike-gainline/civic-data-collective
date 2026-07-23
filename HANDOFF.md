@@ -1,38 +1,57 @@
 # HANDOFF — Civic Data Collective
 
-**Last session:** 2026-07-19 (scheduled job recovery)
+**Last session:** 2026-07-23 (AWS automation credentials)
 
 ## Current state
 
-All 4 launchd scheduled jobs (`commbuys-daily`, `commbuys-fullsync`,
-`commbuys-poll-tier2`, `maleg-weekly`) had been silently failing since
-**2026-04-24** (~3 months) due to a macOS Full Disk Access requirement
-change for launchd agents accessing the external volume, compounded by a
-missing `.venv` (cause unknown — not explained by git history) that
-independently broke the two Python-based jobs. Both root causes are now
-fixed: user granted FDA to `/bin/bash` and the venv's `python3.14`; `.venv`
-was recreated and dependencies reinstalled. See the "launchd + external
-volume requires Full Disk Access" gotcha in `CLAUDE.md` for the full
-diagnosis and fix. `README.md` was also created (didn't exist before,
-despite being referenced by CLAUDE.md/HANDOFF.md).
+All 4 launchd scheduled jobs are healthy. Chain of issues this covers,
+oldest first:
 
-`maleg-weekly` confirmed clean (4 new bills scraped). `commbuys-daily` and
-`commbuys-poll-tier2` were kicked off manually to catch up on the 3-month
-backlog — check `~/commbuys_cron.log` for how that catch-up run landed
-(real content changes were detected on multiple bids, e.g. attachment
-removals / date changes, which is expected after a long gap, not a bug).
-`commbuys-fullsync` had not yet been run as of end of session — run it
-manually once `commbuys-daily`'s catch-up finishes (don't run both
-concurrently, they hit the same SQLite DB).
+1. **3-month silent outage (2026-04-24 to 2026-07-19):** macOS Full Disk
+   Access requirement change for launchd agents on the external volume,
+   plus an independently missing `.venv`. Both fixed — see the "launchd +
+   external volume requires Full Disk Access" gotcha in `CLAUDE.md`.
+2. **RAG corpus upload had no failure gate:** an expired AWS SSO session
+   mid-embed on 2026-07-20 nearly uploaded a mostly-zero-vector corpus to
+   production. Fixed: `embed_corpus.py` now exits nonzero above a 2%
+   failure rate, and `commbuys_daily.sh` actually checks that exit code
+   before uploading (it wasn't checking anything before — the exit code
+   was silently swallowed by `| tee`).
+3. **Tracked scraper-output CSVs with real PII:** `data/*.csv`, `data/*.html`,
+   `maleg_bills.csv`, `tests/test_results.csv` were tracked in git since
+   the initial commit despite CLAUDE.md's own guardrail against it.
+   Untracked going forward (2026-07-20); history intentionally left alone
+   for now — see the TODO.md item for that open question.
+4. **`commbuys-daily`/`commbuys-fullsync` failed 3 days straight
+   (2026-07-21 to 07-23):** same root cause as #2 but hitting Step 5's S3
+   sync instead, and with no error handling at all — an expired SSO
+   session threw an unhandled traceback and crashed the whole script
+   under `set -euo pipefail`. Two-part fix, both done 2026-07-23:
+   - `sync_to_s3.py` failures now log a warning and let the rest of the
+     script finish, instead of aborting it.
+   - The actual auth gap is fixed: `commbuys-daily`/`commbuys-fullsync`
+     now authenticate via a dedicated IAM user (`AWS_PROFILE=civic-data-automation`),
+     not the interactive SSO profile — see the new CLAUDE.md gotcha and
+     `docs/AWS_AUTOMATION_CREDENTIALS_PLAN.md`. Tested end-to-end: both
+     S3 sync and Bedrock embedding confirmed working with the new
+     credential, zero interactive login needed.
 
 ## Last action
 
-Diagnosed and fixed the 3-month scheduled-job outage described above;
-created `README.md`; updated the stale Full-Disk-Access note in `CLAUDE.md`.
+Implemented `docs/AWS_AUTOMATION_CREDENTIALS_PLAN.md`: created IAM user
+`civic-data-collective-automation` scoped to exactly the RAG corpus S3
+bucket + Titan embeddings model, generated an access key, stored it as
+the `civic-data-automation` profile in `~/.aws/credentials`, pointed the
+two AWS-dependent plists at it, and confirmed both S3 sync and Bedrock
+embedding work with zero interactive login.
 
 ## Next intended step
 
-Confirm `commbuys-fullsync` runs clean, then see `TODO.md`.
+Watch the next few days of `commbuys-daily`/`commbuys-fullsync` runs to
+confirm the SSO-expiry failures are actually gone (not just today's
+manual test). Then the open item from TODO.md: decide whether the
+historical git snapshot of scraper-output CSVs (with real PII) needs to
+be purged from history, or left as-is.
 
 ## Mental model
 
@@ -51,4 +70,9 @@ Confirm `commbuys-fullsync` runs clean, then see `TODO.md`.
   logs, since a silent failure here has no other signal.
 - All AWS resources tagged `Project=civic-data-collective,
   Environment=dev, ManagedBy=claude-code`.
+- Two separate AWS credential paths: your interactive `housing-prototype`
+  SSO profile for anything you run by hand, and the `civic-data-automation`
+  IAM user (long-lived access key) for the two AWS-touching scheduled jobs.
+  Don't merge these — the whole point is that scheduled jobs can't wait on
+  an interactive SSO login.
 - This repo is public; secrets never land in commits.

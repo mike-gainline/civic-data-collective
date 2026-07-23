@@ -147,6 +147,21 @@ Reference docs (public):
   nonzero last-exit-status with no PID. Check both `launchctl list | grep
   civicdatacollective` (a `-` in the PID column means not currently
   running) and the log tails, not just one or the other.
+- **AWS credentials for scheduled jobs are a dedicated IAM user, not your
+  SSO login:** `commbuys-daily` and `commbuys-fullsync` authenticate as
+  `AWS_PROFILE=civic-data-automation` (set in those two plists'
+  `EnvironmentVariables`), a long-lived access key stored in
+  `~/.aws/credentials`, scoped to exactly the `civic-data-rag-corpus-*`
+  S3 bucket and the `amazon.titan-embed-text-v2:0` Bedrock model — nothing
+  else. This exists because AWS SSO sessions can't be refreshed by a
+  headless launchd job; the `housing-prototype` SSO profile expiring
+  caused `sync_to_s3.py`/`embed_corpus.py` to fail 3 days straight
+  (2026-07-21 to 2026-07-23) before this was set up on 2026-07-23. Your
+  own interactive `housing-prototype` SSO profile is unaffected — still
+  used for manual work (`sync_site_to_s3.sh`, `aws/rag-stack/deploy.sh`,
+  ad hoc CLI commands). See `docs/AWS_AUTOMATION_CREDENTIALS_PLAN.md` for
+  the full rationale and exact IAM policy. `commbuys-poll-tier2` and
+  `maleg-weekly` don't touch AWS and still need no credentials at all.
 - **MBPO distributor section parsing:** identified by
   `<td class="sectionHeader-02">`. Restrict BeautifulSoup searches to this
   class — otherwise the outer page wrapper `<td>` matches and returns the

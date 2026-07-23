@@ -1,6 +1,10 @@
 # AWS Automation Credentials — Dedicated IAM User (Option 1)
 
-**Status:** proposed, not yet implemented. See TODO.md for tracking.
+**Status:** implemented 2026-07-23. IAM user `civic-data-collective-automation`
+created, scoped inline policy attached, access key stored as the
+`civic-data-automation` profile in `~/.aws/credentials`, both plists
+updated and reloaded. Tested end-to-end: S3 sync and Bedrock embedding
+both confirmed working with the new credential, zero interactive login.
 **Context:** written 2026-07-23 after `commbuys-daily`/`commbuys-fullsync`
 failed 3 days in a row (2026-07-21 through 2026-07-23) because the AWS SSO
 session backing them had expired and there's no way for a headless launchd
