@@ -293,17 +293,30 @@ if [[ "$DRY_RUN" == "true" ]]; then
 else
   if [[ "$FULL_SYNC" == "true" ]]; then
     log "Full sync (data + documents + extracted text)..."
-    python3 -u "${SCRIPT_DIR}/sync_to_s3.py" \
+    if python3 -u "${SCRIPT_DIR}/sync_to_s3.py" \
       --profile "$AWS_PROFILE" \
-      2>&1 | tee -a "$LOG_FILE"
+      2>&1 | tee -a "$LOG_FILE"; then
+      log "S3 sync complete."
+    else
+      log "WARNING: sync_to_s3.py exited non-zero (check the traceback above, e.g."
+      log "an expired AWS SSO session) — S3 was NOT updated this run. Local data is"
+      log "still current; re-run manually once the issue is fixed:"
+      log "  python3 sync_to_s3.py --profile $AWS_PROFILE"
+    fi
   else
     log "Data-only sync (CSV, DB, RAG corpus — skipping large document tree)..."
-    python3 -u "${SCRIPT_DIR}/sync_to_s3.py" \
+    if python3 -u "${SCRIPT_DIR}/sync_to_s3.py" \
       --data-only \
       --profile "$AWS_PROFILE" \
-      2>&1 | tee -a "$LOG_FILE"
+      2>&1 | tee -a "$LOG_FILE"; then
+      log "S3 sync complete."
+    else
+      log "WARNING: sync_to_s3.py exited non-zero (check the traceback above, e.g."
+      log "an expired AWS SSO session) — S3 was NOT updated this run. Local data is"
+      log "still current; re-run manually once the issue is fixed:"
+      log "  python3 sync_to_s3.py --data-only --profile $AWS_PROFILE"
+    fi
   fi
-  log "S3 sync complete."
 fi
 
 # ── Wrap-up ───────────────────────────────────────────────────────────────────
