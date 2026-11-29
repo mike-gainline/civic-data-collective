@@ -303,6 +303,19 @@
   need to be purged (`git filter-repo`/BFG + force-push, which breaks
   existing clones/forks and needs coordination), or is leaving it as-is
   acceptable? Not decided yet — deliberately deferred, not forgotten.
+  **Findings from 2026-11-29 (read-only survey, nothing changed):**
+  - Paths to purge: the 8 `data/*` files above plus `maleg_bills.csv`,
+    `maleg_bills_report.html`, `tests/test_results.csv`. Leave `source/`
+    exports (read by 7 scripts; scanned: 0 emails, 1 phone) and the
+    `*.txt` bid-ID lists (no contact info).
+  - Repo has 0 forks, 0 stars, no branch protection or rulesets.
+  - A force-push alone is not enough: `refs/pull/1/head` (PR #1, merged
+    2026-11-29) keeps the old commits reachable on GitHub and can't be
+    deleted by the owner. Options: (a) rewrite + force-push + GitHub
+    Support request to drop cached refs/views, or (b) rewrite locally,
+    delete and recreate the repo, push the clean history (loses PR #1).
+  - Needs `brew install git-filter-repo`. When syncing the local copy
+    afterwards, untracked/ignored data files on disk are unaffected.
 
 - [ ] **DynamoDB migration**
   Currently using SQLite (`data/commbuys.db`, `data/maleg.db`). DynamoDB migration
