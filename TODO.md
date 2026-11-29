@@ -2,6 +2,17 @@
 
 ## Immediate / next session
 
+- [x] **Give scheduled jobs their own AWS credentials** ✓ (2026-07-23)
+  `commbuys-daily`/`commbuys-fullsync` were authenticating via the
+  interactive `housing-prototype` SSO profile, which can't be refreshed by
+  a headless launchd job — failed 3 days straight (2026-07-21 to 07-23).
+  Fixed: dedicated IAM user `civic-data-collective-automation`, scoped to
+  exactly the RAG corpus S3 bucket + Titan embeddings model, used only by
+  the two AWS-touching scheduled jobs (`AWS_PROFILE=civic-data-automation`
+  in their plists). Interactive SSO profile untouched for manual work.
+  Tested end-to-end — S3 sync and Bedrock embedding both confirmed working
+  with zero interactive login. See `docs/AWS_AUTOMATION_CREDENTIALS_PLAN.md`.
+
 - [x] **Verify cron pipeline is healthy** ✓ (2026-04-01)
   Dry run confirmed pipeline works end-to-end. No cron log exists yet — machine was
   asleep at 7am. Next 7am run will confirm fully automated flow.
@@ -276,6 +287,22 @@
 ---
 
 ## Deferred / low priority
+
+- [ ] **Decide whether to purge scraper-output CSVs from git history (2026-07-20)**
+  `data/*.csv`, `data/*.html`, `maleg_bills.csv`, `maleg_bills_report.html`, and
+  `tests/test_results.csv` were tracked in git from the initial commit
+  (2026-04-17) through 2026-07-20 — despite CLAUDE.md's own guardrail (added
+  2026-04-19) saying scraper outputs must never be committed, since they may
+  contain PII from real bid/quote records. Confirmed: `data/commbuys_quotes.csv`
+  and `data/commbuys_results.csv` contain hundreds of real vendor contact
+  emails/phone numbers; `tests/test_results.csv` contains real
+  `@mass.gov` staff emails.
+  As of 2026-07-20 these are untracked going forward (`git rm --cached` +
+  `.gitignore`) — see that commit. But the historical snapshot with real PII
+  is still permanently in git history on this public repo. Revisit: does it
+  need to be purged (`git filter-repo`/BFG + force-push, which breaks
+  existing clones/forks and needs coordination), or is leaving it as-is
+  acceptable? Not decided yet — deliberately deferred, not forgotten.
 
 - [ ] **DynamoDB migration**
   Currently using SQLite (`data/commbuys.db`, `data/maleg.db`). DynamoDB migration

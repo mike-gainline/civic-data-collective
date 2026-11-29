@@ -40,9 +40,11 @@ state-of-play, and `TODO.md` for the task list.
 
 ## Stack deltas
 
-- **Python 3.9+** is the language — no Node, no compiled backends. Scrapers
-  use `requests` + `beautifulsoup4`; document parsing uses `pdfplumber`,
-  `openpyxl`, `python-docx`.
+- **Python 3.10+** is the language. The code uses `str | None` hints,
+  which crash on 3.9. Currently Homebrew `python@3.14`, **pinned**; see
+  the Full Disk Access gotcha before upgrading. No Node, no compiled
+  backends. Scrapers use `requests` + `beautifulsoup4`; document parsing
+  uses `pdfplumber`, `openpyxl`, `python-docx`.
 - **SQLite** is the primary data store (`data/commbuys.db`, `data/maleg.db`).
   DynamoDB migration is deferred; no PostgreSQL.
 - **AI/RAG pipeline** uses AWS Bedrock (Titan Embeddings v1 + Llama 3.1 8B).
@@ -56,7 +58,7 @@ state-of-play, and `TODO.md` for the task list.
 # Activate the venv
 source .venv/bin/activate
 
-# Run the daily pipeline manually (normally runs via cron)
+# Run the daily pipeline manually (normally runs via launchd at 7am)
 ./commbuys_daily.sh
 
 # Scrape MA Legislature incrementally (skips known bills)
@@ -127,9 +129,64 @@ Reference docs (public):
   full table scan and times out. Plain `encumbrance_id like '%ITS60%'` uses
   the index and returns in <1s. SWC contract numbers are embedded mid-string
   in `encumbrance_id`.
-- **Cron log path:** `commbuys_daily.sh` cron logs must go to
-  `~/commbuys_cron.log`, NOT to the external drive. macOS Full Disk Access
-  restrictions prevent `/usr/sbin/cron` from writing to external volumes.
+- **Scheduler log path:** `commbuys_daily.sh` logs go to `~/commbuys_cron.log`.
+  Scheduling is via launchd LaunchAgents (not cron) — plists live in
+  `~/Library/LaunchAgents/org.civicdatacollective.*.plist`.
+- **launchd + external volume requires Full Disk Access (as of macOS 26):**
+  launchd agents that read/exec files on the external volume
+  (`/Volumes/Gainline-EXT`) are blocked by the kernel Sandbox/System Policy
+  unless the *specific binary* has Full Disk Access
+  (System Settings → Privacy & Security → Full Disk Access). This isn't
+  optional and isn't project-specific — it broke silently for ~3 months
+  (2026-04-24 to 2026-07-19) with no alerting. Grant it to:
+  - `/bin/bash` (used by `commbuys-daily` / `commbuys-fullsync`)
+  - the *real* Python binary behind the venv symlink (used by all four
+    jobs). Find it with
+    `.venv/bin/python3 -c "import sys; print(sys._base_executable)"`.
+    With Homebrew Python, also grant the `Resources/Python.app` in the
+    same `Python.framework/Versions/3.14/` folder.
+  The Homebrew path contains the patch version, so **every Python upgrade
+  needs Full Disk Access re-granted**. That's why `python@3.14` is pinned.
+  To upgrade: `brew unpin python@3.14` → `brew upgrade python@3.14` →
+  `brew pin python@3.14` → re-grant Full Disk Access → kickstart a job and
+  check its log.
+  Symptom for bash-based jobs: `Operation not permitted` / `getcwd: cannot
+  access parent directories` in `~/commbuys_cron.log`. Symptom for
+  Python-based jobs: **total silence** in the log (the interpreter can't
+  even be spawned, so nothing gets written) and `launchctl list` shows a
+  nonzero last-exit-status with no PID. Check both `launchctl list | grep
+  civicdatacollective` (a `-` in the PID column means not currently
+  running) and the log tails, not just one or the other.
+- **AWS credentials for scheduled jobs are a dedicated IAM user, not your
+  SSO login:** `commbuys-daily` and `commbuys-fullsync` authenticate as
+  `AWS_PROFILE=civic-data-automation` (set in those two plists'
+  `EnvironmentVariables`), a long-lived access key for the IAM user
+  `civic-data-collective-automation`, scoped to exactly the
+  `civic-data-rag-corpus-*` S3 bucket and the `amazon.titan-embed-text-v2:0`
+  Bedrock model — nothing else. **Since 2026-11-29 the key isn't stored on
+  disk.** `~/.aws/config` gives the profile a `credential_process` that
+  runs `~/bin/aws-creds-from-1password.sh` (outside the repo). That script
+  fetches the key from 1Password through a read-only 1Password service
+  account, whose token is kept in the macOS login Keychain. Consequences:
+  the Mac must be logged in for the AWS steps to work (the Keychain has to
+  be unlocked), and the 1Password plan in use allows service accounts
+  only 1,000 requests/day across the whole account (these jobs use
+  ~10/day). There is no `~/.aws/credentials` file. This exists because AWS
+  SSO sessions can't be refreshed by a headless launchd job; the
+  `housing-prototype` SSO profile expiring caused
+  `sync_to_s3.py`/`embed_corpus.py` to fail 3 days straight
+  (2026-07-21 to 2026-07-23) before this was set up on 2026-07-23. Your
+  own interactive `housing-prototype` SSO profile is unaffected — still
+  used for manual work (`sync_site_to_s3.sh`, `aws/rag-stack/deploy.sh`,
+  ad hoc CLI commands). See `docs/AWS_AUTOMATION_CREDENTIALS_PLAN.md` for
+  the full rationale and exact IAM policy. `commbuys-poll-tier2` and
+  `maleg-weekly` don't touch AWS and still need no credentials at all.
+- **`commbuys_daily.sh` calls plain `python3`, not the venv's.** So the
+  commbuys plists put `<repo>/.venv/bin` first in `PATH`. Without it,
+  `python3` resolves to Apple's 3.9, which has none of the packages, and
+  the job fails. The `aws` CLI (Homebrew, `/opt/homebrew/bin`) must also be
+  on `PATH`: `sync_to_s3.py` shells out to `aws s3 sync`, and if `aws` is
+  missing the job only logs a WARNING and quietly stops publishing.
 - **MBPO distributor section parsing:** identified by
   `<td class="sectionHeader-02">`. Restrict BeautifulSoup searches to this
   class — otherwise the outer page wrapper `<td>` matches and returns the
