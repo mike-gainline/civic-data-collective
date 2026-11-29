@@ -1,6 +1,6 @@
 # HANDOFF — Civic Data Collective
 
-**Last session:** 2026-07-23 (AWS automation credentials)
+**Last session:** 2026-11-29 (migration from Mac mini to Mac Studio)
 
 ## Current state
 
@@ -35,23 +35,39 @@ oldest first:
      `docs/AWS_AUTOMATION_CREDENTIALS_PLAN.md`. Tested end-to-end: both
      S3 sync and Bedrock embedding confirmed working with the new
      credential, zero interactive login needed.
+5. **Moved to a new machine (2026-11-29):** the external drive moved from
+   the Mac mini to a Mac Studio, so repo paths are unchanged. Rebuilt
+   `.venv` on Homebrew Python 3.14 (pinned), installed the `aws` CLI,
+   recreated the 4 LaunchAgents (same labels and schedules), granted Full
+   Disk Access, and moved the automation AWS key out of
+   `~/.aws/credentials` into 1Password (see the CLAUDE.md gotcha). All 4
+   jobs test-ran successfully via `launchctl kickstart`.
 
 ## Last action
 
-Implemented `docs/AWS_AUTOMATION_CREDENTIALS_PLAN.md`: created IAM user
-`civic-data-collective-automation` scoped to exactly the RAG corpus S3
-bucket + Titan embeddings model, generated an access key, stored it as
-the `civic-data-automation` profile in `~/.aws/credentials`, pointed the
-two AWS-dependent plists at it, and confirmed both S3 sync and Bedrock
-embedding work with zero interactive login.
+Migrated the scheduled pipeline to the Mac Studio. Test results:
+- `commbuys-daily` and `commbuys-fullsync` scraped cleanly and synced to
+  S3 using the 1Password-sourced key.
+- `maleg-weekly` ran cleanly (no new bills).
+- `commbuys-poll-tier2` checked 318 bids and logged 974 changes. That's a
+  one-time backfill, because tier-2 had never actually run on the mini.
+  Its exit code 1 means "changes found", not an error.
+
+A new access key was issued for `civic-data-collective-automation`; the
+mini's old key is still active.
 
 ## Next intended step
 
-Watch the next few days of `commbuys-daily`/`commbuys-fullsync` runs to
-confirm the SSO-expiry failures are actually gone (not just today's
-manual test). Then the open item from TODO.md: decide whether the
-historical git snapshot of scraper-output CSVs (with real PII) needs to
-be purged from history, or left as-is.
+1. Watch the first unattended runs (Mon 2026-11-30: daily at 07:00,
+   tier-2 at 08:30) in `~/commbuys_cron.log`.
+2. Disable the 4 LaunchAgents on the mini, then deactivate and delete the
+   mini's old access key on `civic-data-collective-automation` (the one
+   without the `mac-studio` tag).
+3. Possible cleanup: the daily data-only sync re-uploads ~711 MB
+   (`chunks.jsonl`, `embeddings.npy`, `chunk_meta.json`) on every run,
+   even when nothing changed. This predates the migration.
+4. Still open from before: decide whether the historical git snapshot of
+   scraper-output CSVs (with real PII) needs purging from history.
 
 ## Mental model
 
@@ -72,7 +88,8 @@ be purged from history, or left as-is.
   Environment=dev, ManagedBy=claude-code`.
 - Two separate AWS credential paths: your interactive `housing-prototype`
   SSO profile for anything you run by hand, and the `civic-data-automation`
-  IAM user (long-lived access key) for the two AWS-touching scheduled jobs.
+  IAM user (long-lived access key, fetched at run time from 1Password via
+  `credential_process`) for the two AWS-touching scheduled jobs.
   Don't merge these — the whole point is that scheduled jobs can't wait on
   an interactive SSO login.
 - This repo is public; secrets never land in commits.

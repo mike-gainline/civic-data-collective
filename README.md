@@ -19,7 +19,8 @@ the full feature inventory, `HANDOFF.md` for current state-of-play, and
 
 ## Setup
 
-Requires Python 3.9+.
+Requires Python 3.10+ (currently Homebrew `python@3.14`, pinned). The
+scheduled jobs also need the `aws` CLI on `PATH` for the S3 sync.
 
 ```bash
 git clone <this repo>
@@ -81,8 +82,11 @@ external volume; without it, jobs fail silently or with `Operation not
 permitted`. Grant Full Disk Access (System Settings → Privacy & Security →
 Full Disk Access) to both:
 - `/bin/bash` (used by `commbuys-daily` / `commbuys-fullsync`)
-- the venv's Python binary, e.g. `.venv/bin/python3.14` (used by
-  `commbuys-poll-tier2` / `maleg-weekly`)
+- the real Python binary behind the venv (used by all four jobs). Find it
+  with `.venv/bin/python3 -c "import sys; print(sys._base_executable)"`.
+  With Homebrew Python, also add the `Resources/Python.app` next to it.
+  Re-grant after any Python upgrade, because the path includes the
+  version number.
 
 Check job status and last run:
 
