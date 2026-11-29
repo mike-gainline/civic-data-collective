@@ -60,9 +60,10 @@ mini's old key is still active.
 
 1. Watch the first unattended runs (Mon 2026-11-30: daily at 07:00,
    tier-2 at 08:30) in `~/commbuys_cron.log`.
-2. Disable the 4 LaunchAgents on the mini, then deactivate and delete the
-   mini's old access key on `civic-data-collective-automation` (the one
-   without the `mac-studio` tag).
+2. The mini's 4 LaunchAgents are disabled (done 2026-11-29). Still to do:
+   deactivate and delete the mini's old access key on
+   `civic-data-collective-automation` (the one without the `mac-studio`
+   tag) once its "last used" date stops changing.
 3. Possible cleanup: the daily data-only sync re-uploads ~711 MB
    (`chunks.jsonl`, `embeddings.npy`, `chunk_meta.json`) on every run,
    even when nothing changed. This predates the migration.
