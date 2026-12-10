@@ -111,7 +111,7 @@ Resources:
   # avoid the CF subscription lifecycle causing deactivation loops on stack
   # updates. Subscribe with:
   #   aws sns subscribe --topic-arn <TopicArn> --protocol email \
-  #     --notification-endpoint mike@gainline.ai --region us-east-1 \
+  #     --notification-endpoint you@example.org --region us-east-1 \
   #     --profile housing-prototype
 
   # EARLY WARNING: fires at $3. You have $2 of headroom to investigate.
