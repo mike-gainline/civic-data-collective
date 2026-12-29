@@ -4,7 +4,7 @@ Government transparency tool that scrapes Massachusetts procurement and
 legislative data and publishes it as open, structured datasets.
 
 Website: [civicdatacollective.org](https://civicdatacollective.org)
-(static site on AWS S3 + CloudFront, `us-east-1`).
+(static site on Firebase Hosting).
 
 Two active data pipelines:
 
@@ -58,7 +58,7 @@ python3 maleg_scraper.py --append --no-pdf
 ./run_rag_rebuild.sh
 
 # Sync the public site to S3 (requires `aws sso login` first)
-./sync_site_to_s3.sh
+./deploy_site.sh
 ```
 
 ## Scheduling
@@ -104,7 +104,8 @@ maleg_scraper.py         MA Legislature scraper
 init_db.py / maleg_init_db.py   SQLite schema management
 prepare_rag_corpus.py, embed_corpus.py, upload_corpus.py   RAG pipeline (Bedrock)
 query_rag.py, rag_app.py         RAG query interface
-sync_to_s3.py, download_from_s3.py, sync_site_to_s3.py     S3 sync
+sync_to_s3.py, download_from_s3.py                        S3 sync
+deploy_site.sh                                            Publish site/ to Firebase
 site/                     Static public website (HTML/CSS)
 aws/                      Infrastructure lifecycle scripts + RAG Lambda stack
 data/                     Scraped CSVs/DBs (mostly gitignored, regenerable)
