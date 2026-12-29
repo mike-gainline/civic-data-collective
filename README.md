@@ -73,8 +73,11 @@ in `~/Library/LaunchAgents/org.civicdatacollective.*.plist`:
 | `commbuys-poll-tier2` | Mon 8:30am | `commbuys_poll.py --tier 2` |
 | `maleg-weekly` | Sun 9:00am | `maleg_scraper.py --append --no-pdf` |
 
-Logs: `~/commbuys_cron.log` (COMMBUYS jobs), `~/maleg_cron.log` (MA
-Legislature job).
+Logs: one per job in `~/Library/Logs/civic-data-collective/` (`commbuys-daily.log`,
+`commbuys-fullsync.log`, `commbuys-poll-tier2.log`, `maleg_cron.log`). They rotate at
+5 MB (keeps 4) via `~/bin/job-heartbeat.sh`, which also records last-run/last-success;
+check with `~/bin/job-status.sh`. A daily 10:00 check (`job-stale-check.sh`) alerts on
+overdue or failed jobs.
 
 **Important — this project lives on an external volume.** As of macOS 26,
 launchd background agents need explicit **Full Disk Access** to reach an
@@ -92,8 +95,8 @@ Check job status and last run:
 
 ```bash
 launchctl list | grep civicdatacollective     # "-" in PID column = not running now
-tail -f ~/commbuys_cron.log
-tail -f ~/maleg_cron.log
+tail -f ~/Library/Logs/civic-data-collective/commbuys-daily.log
+tail -f ~/Library/Logs/civic-data-collective/maleg_cron.log
 ```
 
 ## Repo layout

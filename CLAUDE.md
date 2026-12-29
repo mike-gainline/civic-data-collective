@@ -47,8 +47,9 @@ state-of-play, and `TODO.md` for the task list.
   uses `pdfplumber`, `openpyxl`, `python-docx`.
 - **SQLite** is the primary data store (`data/commbuys.db`, `data/maleg.db`).
   DynamoDB migration is deferred; no PostgreSQL.
-- **AI/RAG pipeline** uses AWS Bedrock (Titan Embeddings v1 + Llama 3.1 8B).
-  Corpus lives in S3.
+- **AI/RAG pipeline** uses Gemini on Google Cloud (`rag_google.py`,
+  project `civicdatacollective-ai`); data is copied to Cloud Storage. See
+  `docs/RAG_GOOGLE.md`.
 - **Website is static HTML/CSS** deployed to Firebase Hosting. No dynamic
   backend.
 
@@ -129,7 +130,7 @@ Reference docs (public):
   full table scan and times out. Plain `encumbrance_id like '%ITS60%'` uses
   the index and returns in <1s. SWC contract numbers are embedded mid-string
   in `encumbrance_id`.
-- **Scheduler log path:** `commbuys_daily.sh` logs go to `~/commbuys_cron.log`.
+- **Scheduler log path:** `commbuys_daily.sh` logs go to `~/Library/Logs/civic-data-collective/commbuys-daily.log` (per-job, rotated by `~/bin/job-heartbeat.sh`).
   Scheduling is via launchd LaunchAgents (not cron) — plists live in
   `~/Library/LaunchAgents/org.civicdatacollective.*.plist`.
 - **launchd + external volume requires Full Disk Access (as of macOS 26):**
@@ -151,42 +152,22 @@ Reference docs (public):
   `brew pin python@3.14` → re-grant Full Disk Access → kickstart a job and
   check its log.
   Symptom for bash-based jobs: `Operation not permitted` / `getcwd: cannot
-  access parent directories` in `~/commbuys_cron.log`. Symptom for
+  access parent directories` in the per-job log under `~/Library/Logs/civic-data-collective/`. Symptom for
   Python-based jobs: **total silence** in the log (the interpreter can't
   even be spawned, so nothing gets written) and `launchctl list` shows a
   nonzero last-exit-status with no PID. Check both `launchctl list | grep
   civicdatacollective` (a `-` in the PID column means not currently
   running) and the log tails, not just one or the other.
-- **AWS credentials for scheduled jobs are a dedicated IAM user, not your
-  SSO login:** `commbuys-daily` and `commbuys-fullsync` authenticate as
-  `AWS_PROFILE=civic-data-automation` (set in those two plists'
-  `EnvironmentVariables`), a long-lived access key for the IAM user
-  `civic-data-collective-automation`, scoped to exactly the
-  `civic-data-rag-corpus-*` S3 bucket and the `amazon.titan-embed-text-v2:0`
-  Bedrock model — nothing else. **Since 2026-11-29 the key isn't stored on
-  disk.** `~/.aws/config` gives the profile a `credential_process` that
-  runs `~/bin/aws-creds-from-1password.sh` (outside the repo). That script
-  fetches the key from 1Password through a read-only 1Password service
-  account, whose token is kept in the macOS login Keychain. Consequences:
-  the Mac must be logged in for the AWS steps to work (the Keychain has to
-  be unlocked), and the 1Password plan in use allows service accounts
-  only 1,000 requests/day across the whole account (these jobs use
-  ~10/day). There is no `~/.aws/credentials` file. This exists because AWS
-  SSO sessions can't be refreshed by a headless launchd job; the
-  `housing-prototype` SSO profile expiring caused
-  `sync_to_s3.py`/`embed_corpus.py` to fail 3 days straight
-  (2026-07-21 to 2026-07-23) before this was set up on 2026-07-23. Your
-  own interactive `housing-prototype` SSO profile is unaffected — still
-  used for manual work (`aws/rag-stack/deploy.sh`,
-  ad hoc CLI commands). See `docs/AWS_AUTOMATION_CREDENTIALS_PLAN.md` for
-  the full rationale and exact IAM policy. `commbuys-poll-tier2` and
-  `maleg-weekly` don't touch AWS and still need no credentials at all.
+- **Google credentials for scheduled jobs:** `commbuys-daily` and
+  `commbuys-fullsync` impersonate the `civic-data-daily` service account using
+  this Mac's `gcloud` login (no key file). The `AWS_PROFILE` still set in
+  their plists is no longer used. `commbuys-poll-tier2` and `maleg-weekly`
+  need no credentials.
 - **`commbuys_daily.sh` calls plain `python3`, not the venv's.** So the
   commbuys plists put `<repo>/.venv/bin` first in `PATH`. Without it,
   `python3` resolves to Apple's 3.9, which has none of the packages, and
-  the job fails. The `aws` CLI (Homebrew, `/opt/homebrew/bin`) must also be
-  on `PATH`: `sync_to_s3.py` shells out to `aws s3 sync`, and if `aws` is
-  missing the job only logs a WARNING and quietly stops publishing.
+  the job fails. `gcloud` (Homebrew, `/opt/homebrew/bin`) supplies the job's
+  access token.
 - **MBPO distributor section parsing:** identified by
   `<td class="sectionHeader-02">`. Restrict BeautifulSoup searches to this
   class — otherwise the outer page wrapper `<td>` matches and returns the

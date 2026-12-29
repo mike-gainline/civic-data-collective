@@ -43,27 +43,11 @@ log ""
 log "=== Step 3: Embedding cost estimate (dry run) ==="
 python3 embed_corpus.py --dry-run --profile "$PROFILE" 2>&1 | tee -a "$EMBED_LOG"
 
-COST=$(python3 -c "
-import json
-chunks = [json.loads(l) for l in open('rag_corpus/chunks.jsonl') if l.strip()]
-words = sum(c.get('word_count',0) for c in chunks)
-tokens = int(words * 1.33)
-cost = (tokens / 1000) * 0.00002
-print(f'{cost:.4f}')
-")
-log "Estimated embedding cost: \$$COST"
-
-# ── Step 4: Embed (auto-proceed if cost < $1) ─────────────────────────────────
-if python3 -c "import sys; sys.exit(0 if float('$COST') < 1.0 else 1)"; then
-  log ""
-  log "=== Step 4: Cost \$$COST < \$1.00 — proceeding with embedding ==="
-  echo "y" | python3 embed_corpus.py --force --profile "$PROFILE" 2>&1 | tee -a "$EMBED_LOG"
-  log "Embedding complete."
-else
-  log "STOP: Estimated cost \$$COST >= \$1.00 — manual approval required."
-  log "Review $EMBED_LOG then run: echo 'y' | python3 embed_corpus.py --force --profile housing-prototype"
-  exit 0
-fi
+# ── Step 4: Embed new chunks (stops if the estimate is over $1) ──────────────
+log ""
+log "=== Step 4: Embedding new chunks ==="
+echo "y" | python3 embed_corpus.py --force --max-cost 1.00 --profile "$PROFILE" 2>&1 | tee -a "$EMBED_LOG"
+log "Embedding complete."
 
 # ── Step 5: Upload to S3 ─────────────────────────────────────────────────────
 log ""
