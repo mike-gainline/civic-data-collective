@@ -48,3 +48,6 @@ commbuys_cron.log
 
 # Lambda build artifacts (compiled layers and zip packages — rebuilt by deploy.sh)
 aws/rag-stack/build/
+
+# Firebase deploy cache
+.firebase/

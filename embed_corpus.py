@@ -9,9 +9,15 @@ chunk, and saves the results as:
 The embeddings.npy file is the vector index used by query_rag.py.
 Row i of embeddings.npy corresponds to chunk i in chunk_meta.json.
 
-This script is idempotent: if embeddings.npy already exists and has the same
-number of rows as chunks.jsonl, it will skip re-embedding and exit. Use
---force to re-embed everything.
+Only text that has never been embedded is sent to Bedrock. Vectors already in
+embeddings.npy/chunk_meta.json are reused for identical text, and text that
+repeats within the corpus is embedded once. Failed (zero-vector) rows are
+retried on the next run.
+
+If embeddings.npy already exists and has the same number of rows as
+chunks.jsonl, the script exits without doing anything. --force rebuilds the
+index anyway (still reusing vectors). --no-cache re-embeds everything; use it
+if EMBED_MODEL_ID or EMBED_DIM changes.
 
 Exit codes:
   0 — success (failure rate within --max-failure-rate)
@@ -21,14 +27,17 @@ Exit codes:
       but callers (e.g. commbuys_daily.sh) MUST NOT publish/upload the corpus
       on this exit code — it contains zero-vector placeholders for the
       failures and would degrade production search quality.
+  4 — estimated cost exceeds --max-cost; nothing was called or written
 
-Cost estimate (printed before any API calls are made):
-  386 chunks × ~665 tokens each = ~257K tokens × $0.00002/1K = ~$0.005
+A cost estimate for the text that will actually be sent is printed before any
+API calls are made.
 
 Usage:
     python3 embed_corpus.py                   # embed all chunks
     python3 embed_corpus.py --dry-run         # estimate cost, don't call API
-    python3 embed_corpus.py --force           # re-embed even if index exists
+    python3 embed_corpus.py --force           # rebuild even if row count matches
+    python3 embed_corpus.py --no-cache --force  # re-embed everything
+    python3 embed_corpus.py --max-cost 1.0    # stop if the estimate is higher
     python3 embed_corpus.py --profile NAME    # use a named AWS profile
 """
 
@@ -95,6 +104,26 @@ def embed_text(bedrock_client: "boto3.client", text: str) -> list[float]:
     return result["embedding"]
 
 
+def load_cache(embeddings_file: Path, meta_file: Path) -> dict[str, np.ndarray]:
+    """Map chunk text to its vector, taken from the previous index.
+
+    Returns an empty dict if the index is missing, unreadable or inconsistent.
+    Zero vectors (earlier failures) are left out so they get retried.
+    """
+    if not (embeddings_file.exists() and meta_file.exists()):
+        return {}
+    try:
+        vectors = np.load(embeddings_file)
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"WARNING: could not read the previous index ({exc}); embedding everything.")
+        return {}
+    if vectors.ndim != 2 or vectors.shape != (len(meta), EMBED_DIM):
+        print("WARNING: previous index is inconsistent; embedding everything.")
+        return {}
+    return {c["text"]: v for c, v in zip(meta, vectors) if v.any()}
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -107,7 +136,11 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true",
                         help="Print cost estimate and exit without calling Bedrock")
     parser.add_argument("--force", action="store_true",
-                        help="Re-embed all chunks even if embeddings.npy already exists")
+                        help="Rebuild the index even if the row count already matches")
+    parser.add_argument("--no-cache", action="store_true",
+                        help="Do not reuse vectors from the previous index")
+    parser.add_argument("--max-cost", type=float, default=None, metavar="USD",
+                        help="Exit with code 4 if the estimated cost exceeds this")
     parser.add_argument("--profile", default=os.environ.get("AWS_PROFILE", ""),
                         metavar="NAME",
                         help="AWS profile name (default: $AWS_PROFILE env var)")
@@ -142,7 +175,8 @@ def main() -> None:
         sys.exit(1)
 
     # ── Check if already embedded ────────────────────────────────────────────
-    if embeddings_file.exists() and meta_file.exists() and not args.force:
+    if (embeddings_file.exists() and meta_file.exists()
+            and not (args.force or args.no_cache)):
         existing = np.load(embeddings_file)
         if existing.shape[0] == len(chunks):
             print(f"Embeddings already exist ({existing.shape[0]} vectors). "
@@ -154,26 +188,36 @@ def main() -> None:
             print(f"Corpus size changed ({existing.shape[0]} embeddings vs "
                   f"{len(chunks)} chunks). Re-embedding.")
 
+    # ── Work out what actually needs embedding ───────────────────────────────
+    cache = {} if args.no_cache else load_cache(embeddings_file, meta_file)
+    pending = {c["text"]: c for c in chunks if c["text"] not in cache}
+    to_embed = list(pending.values())
+
     # ── Cost estimate ────────────────────────────────────────────────────────
-    estimated_tokens, estimated_cost = estimate_cost(chunks)
+    estimated_tokens, estimated_cost = estimate_cost(to_embed)
     print("")
     print("============================================================")
     print("  EMBEDDING COST ESTIMATE")
     print("============================================================")
     print(f"  Chunks:           {len(chunks)}")
+    print(f"  To embed:         {len(to_embed)} (the rest reuse existing vectors)")
     print(f"  Estimated tokens: {estimated_tokens:,}")
     print(f"  Model:            {EMBED_MODEL_ID}")
     print(f"  Price:            ${PRICE_PER_1K:.5f} per 1,000 tokens")
     print(f"  Estimated cost:   ${estimated_cost:.4f}")
     print("")
-    print("  This is a one-time cost. The resulting embeddings.npy file")
-    print("  is reused for all future queries at no additional charge.")
+    print("  Vectors are saved in embeddings.npy and reused on later runs.")
     print("============================================================")
     print("")
 
     if args.dry_run:
         print("Dry run — no API calls made.")
         return
+
+    if args.max_cost is not None and estimated_cost > args.max_cost:
+        print(f"ERROR: estimate ${estimated_cost:.4f} exceeds --max-cost "
+              f"${args.max_cost:.2f}. Nothing embedded.", file=sys.stderr)
+        sys.exit(4)
 
     import builtins
     confirm = builtins.input("Proceed with embedding? [y/N] ").strip().lower()
@@ -190,20 +234,17 @@ def main() -> None:
     else:
         bedrock = boto3.client("bedrock-runtime", region_name=args.region)
 
-    # ── Embed all chunks ─────────────────────────────────────────────────────
-    print(f"Embedding {len(chunks)} chunks via Bedrock Titan Embeddings V2...")
-    print(f"(~{len(chunks) * DELAY_BETWEEN_CALLS:.0f}s at {DELAY_BETWEEN_CALLS}s/call)\n")
+    # ── Embed new text ───────────────────────────────────────────────────────
+    print(f"Embedding {len(to_embed)} chunks via Bedrock Titan Embeddings V2...")
+    print(f"(~{len(to_embed) * DELAY_BETWEEN_CALLS:.0f}s at {DELAY_BETWEEN_CALLS}s/call)\n")
 
-    embeddings: list[list[float]] = []
-    failed_indices: list[int] = []
-
-    for i, chunk in enumerate(chunks):
+    for i, chunk in enumerate(to_embed):
         chunk_id = chunk.get("chunk_id", f"chunk-{i}")
-        print(f"  [{i+1:3d}/{len(chunks)}] {chunk_id}", end="", flush=True)
+        print(f"  [{i+1:3d}/{len(to_embed)}] {chunk_id}", end="", flush=True)
 
         try:
             vector = embed_text(bedrock, chunk["text"])
-            embeddings.append(vector)
+            cache[chunk["text"]] = vector
             print(f"  ✓")
         except ClientError as exc:
             error_code = exc.response["Error"]["Code"]
@@ -213,35 +254,39 @@ def main() -> None:
                 # Retry once after backoff
                 try:
                     vector = embed_text(bedrock, chunk["text"])
-                    embeddings.append(vector)
+                    cache[chunk["text"]] = vector
                     print(f"  ✓ (after retry)")
                 except Exception as retry_exc:
                     print(f"  FAILED: {retry_exc}")
-                    failed_indices.append(i)
-                    embeddings.append([0.0] * EMBED_DIM)  # placeholder to preserve index alignment
             else:
                 print(f"  FAILED: {exc}")
-                failed_indices.append(i)
-                embeddings.append([0.0] * EMBED_DIM)
         except Exception as exc:
             print(f"  FAILED: {exc}")
-            failed_indices.append(i)
-            embeddings.append([0.0] * EMBED_DIM)
 
-        if i < len(chunks) - 1:
+        if i < len(to_embed) - 1:
             time.sleep(DELAY_BETWEEN_CALLS)
+
+    # Rows follow chunk order. Text with no vector gets a zero placeholder.
+    zero = [0.0] * EMBED_DIM
+    failed_indices = [i for i, c in enumerate(chunks) if c["text"] not in cache]
+    embeddings = [cache.get(c["text"], zero) for c in chunks]
 
     # ── Save results ─────────────────────────────────────────────────────────
     embeddings_array = np.array(embeddings, dtype=np.float32)
-    np.save(embeddings_file, embeddings_array)
-
-    meta_file.write_text(json.dumps(chunks, indent=2), encoding="utf-8")
+    # Write to temp files first so an interrupted run keeps the old index.
+    tmp_vectors = embeddings_file.with_name(embeddings_file.name + ".tmp")
+    tmp_meta = meta_file.with_name(meta_file.name + ".tmp")
+    with open(tmp_vectors, "wb") as fh:
+        np.save(fh, embeddings_array)
+    tmp_meta.write_text(json.dumps(chunks, indent=2), encoding="utf-8")
+    os.replace(tmp_vectors, embeddings_file)
+    os.replace(tmp_meta, meta_file)
 
     # ── Summary ──────────────────────────────────────────────────────────────
     succeeded = len(chunks) - len(failed_indices)
     failure_rate = len(failed_indices) / len(chunks) if chunks else 0.0
     print(f"\n{'─'*50}")
-    print(f"  Embedded:  {succeeded}/{len(chunks)} chunks")
+    print(f"  Indexed:   {succeeded}/{len(chunks)} chunks")
     if failed_indices:
         print(f"  Failed:    {len(failed_indices)} ({failure_rate:.1%}) "
               f"(zero vectors — will not be retrieved)")

@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# commbuys_daily.sh — Daily COMMBUYS scrape, RAG prep, and S3 sync
+# commbuys_daily.sh — Daily COMMBUYS scrape, search index, and Cloud Storage sync
 # =============================================================================
 #
 # What this script does each run:
@@ -12,9 +12,8 @@
 #   4. If new DB rows or new files were found:
 #        a. Extracts text from new attachments (extract_text.py)
 #        b. Rebuilds the RAG corpus chunks (prepare_rag_corpus.py)
-#        c. Embeds the new corpus (embed_corpus.py)
-#        d. Uploads the updated corpus to S3 (upload_corpus.py)
-#   5. Syncs all data and documents to S3 (--data-only for speed on daily runs;
+#        c. Embeds new text into the search index (rag_google.py build)
+#   5. Copies data to Cloud Storage (gcs_sync.py; --data-only on daily runs;
 #      use --full-sync flag for the weekly complete sync including all docs)
 #   6. Logs everything with timestamps to commbuys_daily_YYYY-MM-DD.log
 #
@@ -31,8 +30,7 @@
 #   ./commbuys_daily.sh                        # EOHLC (org 1076), normal daily run
 #   ./commbuys_daily.sh --org 1080             # different org (OSD)
 #   ./commbuys_daily.sh --full-sync            # sync documents too (slower, weekly)
-#   ./commbuys_daily.sh --profile PROFILE      # AWS profile override
-#   ./commbuys_daily.sh --dry-run              # discover only, no scrape or S3 sync
+#   ./commbuys_daily.sh --dry-run              # discover only, no scrape or sync
 # =============================================================================
 
 set -euo pipefail
@@ -41,7 +39,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DATE="$(date +%Y-%m-%d)"
 mkdir -p "${SCRIPT_DIR}/logs"
 LOG_FILE="${SCRIPT_DIR}/logs/commbuys_daily_${DATE}.log"
-AWS_PROFILE="${AWS_PROFILE:-housing-prototype}"
+# The job acts as a limited service account, using this Mac's gcloud login.
+export GOOGLE_IMPERSONATE_SA="${GOOGLE_IMPERSONATE_SA:-civic-data-daily@civicdatacollective-ai.iam.gserviceaccount.com}"
 FULL_SYNC=false
 DRY_RUN=false
 ORG_ID="1076"   # default: EOHLC (Executive Office of Housing & Livable Communities)
@@ -50,7 +49,6 @@ while [[ $# -gt 0 ]]; do
   case $1 in
     --full-sync)  FULL_SYNC=true;          shift ;;
     --dry-run)    DRY_RUN=true;            shift ;;
-    --profile)    AWS_PROFILE="$2";        shift 2 ;;
     --org)        ORG_ID="$2";            shift 2 ;;
     *) echo "Unknown option: $1"; exit 1 ;;
   esac
@@ -79,13 +77,12 @@ echo "  COMMBUYS Daily Workflow — $DATE"
 echo "============================================================"
 echo ""
 echo "  Log:      $LOG_FILE"
-echo "  Profile:  $AWS_PROFILE"
 echo "  Org:      $ORG_ID"
 echo "  Full sync: $FULL_SYNC"
 echo ""
 
 log "=== COMMBUYS daily workflow started ==="
-log "Profile: $AWS_PROFILE  |  Org: $ORG_ID  |  Full sync: $FULL_SYNC  |  Dry run: $DRY_RUN"
+log "Org: $ORG_ID  |  Full sync: $FULL_SYNC  |  Dry run: $DRY_RUN"
 
 # ── Step 1: Discover open bids + refresh award status ────────────────────────
 
@@ -151,7 +148,6 @@ except:
   python3 -u "${SCRIPT_DIR}/commbuys_scraper.py" \
     --bids $NEW_BIDS \
     --append \
-    --profile "$AWS_PROFILE" \
     2>&1 | tee -a "$LOG_FILE"
 
   # Snapshot after scrape
@@ -247,76 +243,35 @@ else
   CHUNK_COUNT=$(wc -l < "${SCRIPT_DIR}/rag_corpus/chunks.jsonl" | tr -d ' ')
   log "Corpus rebuilt: $CHUNK_COUNT chunks"
 
-  log "Embedding corpus (dry run check first)..."
-  COST=$(python3 -c "
-import json
-chunks = [json.loads(l) for l in open('rag_corpus/chunks.jsonl') if l.strip()]
-words = sum(c.get('word_count',0) for c in chunks)
-tokens = int(words * 1.33)
-cost = (tokens / 1000) * 0.00002
-print(f'{cost:.4f}')
-" 2>/dev/null || echo "0.0000")
-
-  log "Estimated embed cost: \$$COST"
-
-  if python3 -c "import sys; sys.exit(0 if float('$COST') < 1.0 else 1)" 2>/dev/null; then
-    if echo "y" | python3 -u "${SCRIPT_DIR}/embed_corpus.py" \
-      --force \
-      --profile "$AWS_PROFILE" \
-      2>&1 | tee -a "$LOG_FILE"; then
-      log "Embedding complete."
-
-      log "Uploading corpus to S3..."
-      python3 -u "${SCRIPT_DIR}/upload_corpus.py" \
-        --profile "$AWS_PROFILE" \
-        2>&1 | tee -a "$LOG_FILE"
-      log "Corpus uploaded."
-    else
-      log "WARNING: embed_corpus.py exited non-zero (too many failed embeddings, or a"
-      log "hard error — check the FAILED lines above, e.g. expired AWS SSO session)."
-      log "Skipping S3 upload — local rag_corpus/ files were written for inspection,"
-      log "but the corpus was NOT published. Fix the issue and re-run manually:"
-      log "  python3 embed_corpus.py --force --profile $AWS_PROFILE"
-      log "  python3 upload_corpus.py --profile $AWS_PROFILE"
-    fi
-  else
-    log "WARNING: Embed cost \$$COST >= \$1.00. Skipping embedding — review manually."
-  fi
 fi
 
-# ── Step 5: Sync data to S3 ───────────────────────────────────────────────────
+log "Updating the search index (embeds only new text)..."
+if [[ "$DRY_RUN" == "true" ]]; then
+  log "DRY RUN — skipping search index."
+elif python3 -u "${SCRIPT_DIR}/rag_google.py" build --max-cost 1.00 2>&1 | tee -a "$LOG_FILE"; then
+  log "Search index up to date."
+else
+  log "WARNING: rag_google.py build failed (cost limit, or a hard error — check the"
+  log "lines above). The next run retries. To run by hand:"
+  log "  .venv/bin/python rag_google.py build"
+fi
 
-log_section "Step 5: Sync to S3"
+# ── Step 5: Sync data to Cloud Storage ───────────────────────────────────────
+
+log_section "Step 5: Sync to Cloud Storage"
+
+SYNC_ARGS=()
+if [[ "$FULL_SYNC" != "true" ]]; then
+  SYNC_ARGS+=(--data-only)
+fi
 
 if [[ "$DRY_RUN" == "true" ]]; then
-  log "DRY RUN — skipping S3 sync."
+  log "DRY RUN — skipping sync."
+elif python3 -u "${SCRIPT_DIR}/gcs_sync.py" ${SYNC_ARGS[@]+"${SYNC_ARGS[@]}"} 2>&1 | tee -a "$LOG_FILE"; then
+  log "Sync complete."
 else
-  if [[ "$FULL_SYNC" == "true" ]]; then
-    log "Full sync (data + documents + extracted text)..."
-    if python3 -u "${SCRIPT_DIR}/sync_to_s3.py" \
-      --profile "$AWS_PROFILE" \
-      2>&1 | tee -a "$LOG_FILE"; then
-      log "S3 sync complete."
-    else
-      log "WARNING: sync_to_s3.py exited non-zero (check the traceback above, e.g."
-      log "an expired AWS SSO session) — S3 was NOT updated this run. Local data is"
-      log "still current; re-run manually once the issue is fixed:"
-      log "  python3 sync_to_s3.py --profile $AWS_PROFILE"
-    fi
-  else
-    log "Data-only sync (CSV, DB, RAG corpus — skipping large document tree)..."
-    if python3 -u "${SCRIPT_DIR}/sync_to_s3.py" \
-      --data-only \
-      --profile "$AWS_PROFILE" \
-      2>&1 | tee -a "$LOG_FILE"; then
-      log "S3 sync complete."
-    else
-      log "WARNING: sync_to_s3.py exited non-zero (check the traceback above, e.g."
-      log "an expired AWS SSO session) — S3 was NOT updated this run. Local data is"
-      log "still current; re-run manually once the issue is fixed:"
-      log "  python3 sync_to_s3.py --data-only --profile $AWS_PROFILE"
-    fi
-  fi
+  log "WARNING: gcs_sync.py failed — Cloud Storage may be out of date. Local data is"
+  log "still current; re-run by hand: .venv/bin/python gcs_sync.py"
 fi
 
 # ── Wrap-up ───────────────────────────────────────────────────────────────────
