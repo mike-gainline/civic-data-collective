@@ -29,8 +29,8 @@ Long-term goal: plain-language queries across procurement, spending, and
 legislative data — eventually cross-referencing the legislation that
 authorizes spending with the contracts that execute it.
 
-Website: **civicdatacollective.org** (hosted on AWS S3 + CloudFront,
-us-east-1).
+Website: **civicdatacollective.org** (hosted on Firebase Hosting,
+GCP project `civicapplab-web`).
 
 **This repo is public.** Never commit secrets, API keys, real credentials,
 or internal-only information. See Guardrails below.
@@ -49,7 +49,7 @@ state-of-play, and `TODO.md` for the task list.
   DynamoDB migration is deferred; no PostgreSQL.
 - **AI/RAG pipeline** uses AWS Bedrock (Titan Embeddings v1 + Llama 3.1 8B).
   Corpus lives in S3.
-- **Website is static HTML/CSS** deployed to S3 + CloudFront. No dynamic
+- **Website is static HTML/CSS** deployed to Firebase Hosting. No dynamic
   backend.
 
 ## Running locally
@@ -68,7 +68,7 @@ python maleg_scraper.py --append
 ./run_rag_rebuild.sh
 
 # Sync the public site to S3 (requires `aws sso login` first)
-./sync_site_to_s3.sh
+./deploy_site.sh
 ```
 
 See `README.md` for full setup.
@@ -177,7 +177,7 @@ Reference docs (public):
   `sync_to_s3.py`/`embed_corpus.py` to fail 3 days straight
   (2026-07-21 to 2026-07-23) before this was set up on 2026-07-23. Your
   own interactive `housing-prototype` SSO profile is unaffected — still
-  used for manual work (`sync_site_to_s3.sh`, `aws/rag-stack/deploy.sh`,
+  used for manual work (`aws/rag-stack/deploy.sh`,
   ad hoc CLI commands). See `docs/AWS_AUTOMATION_CREDENTIALS_PLAN.md` for
   the full rationale and exact IAM policy. `commbuys-poll-tier2` and
   `maleg-weekly` don't touch AWS and still need no credentials at all.

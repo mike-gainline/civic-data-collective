@@ -7,101 +7,19 @@ the site healthy after the initial setup in `SITE_SETUP.md`.
 
 ## Deploying Site Updates
 
-### Quick deploy (all changed files)
+The site is on Firebase Hosting (site `civicdatacollective`, GCP project
+`civicapplab-web`), with DNS in Cloud DNS (project `civicapplab-dns`).
+The sections further down about S3, CloudFront and Route 53 describe the
+previous AWS setup and no longer apply.
 
 ```bash
-cd /Volumes/Gainline-EXT/Code/Github/civic-data-collective
-
-# Sync changed site files to S3
-aws s3 sync site/ s3://civicdatacollective-org-site/ \
-  --exclude ".DS_Store" \
-  --exclude "*.md" \
-  --delete
-
-# Invalidate CloudFront cache so changes go live immediately
-aws cloudfront create-invalidation \
-  --distribution-id YOUR_ORG_DISTRIBUTION_ID \
-  --paths "/*"
+npx firebase-tools@16 login   # one time
+./deploy_site.sh --preview    # temporary preview URL
+./deploy_site.sh              # publish
 ```
 
-> The `--delete` flag removes files from S3 that no longer exist locally.
-> Omit it if you want to keep old files (e.g., archived data downloads).
-
-### Deploy a single file
-
-```bash
-aws s3 cp site/index.html s3://civicdatacollective-org-site/index.html
-
-aws cloudfront create-invalidation \
-  --distribution-id YOUR_ORG_DISTRIBUTION_ID \
-  --paths "/index.html"
-```
-
-### Check invalidation status
-
-```bash
-aws cloudfront list-invalidations \
-  --distribution-id YOUR_ORG_DISTRIBUTION_ID \
-  --query 'InvalidationList.Items[0].[Id,Status,CreateTime]' \
-  --output table
-```
-
-Invalidations typically complete in 30–60 seconds.
-
----
-
-## Finding Your Distribution IDs
-
-If you don't have your distribution IDs handy:
-
-```bash
-aws cloudfront list-distributions \
-  --query 'DistributionList.Items[*].[Id,Aliases.Items[0],Status]' \
-  --output table
-```
-
-Or store them in your shell profile:
-```bash
-# Add to ~/.zshrc or ~/.bashrc
-export CDC_CLOUDFRONT_ORG="DISTRIBUTION_ID_FOR_ORG"
-export CDC_CLOUDFRONT_COM="DISTRIBUTION_ID_FOR_COM"
-```
-
-Then deploy with:
-```bash
-aws s3 sync site/ s3://civicdatacollective-org-site/ --exclude ".DS_Store"
-aws cloudfront create-invalidation --distribution-id $CDC_CLOUDFRONT_ORG --paths "/*"
-```
-
----
-
-## Adding Data Downloads to the Site
-
-When data files are ready for public download, upload them to a `data/` prefix
-in the S3 bucket:
-
-```bash
-# Upload a data file
-aws s3 cp commbuys_results.csv s3://civicdatacollective-org-site/data/commbuys_results.csv
-
-# Upload quotes file
-aws s3 cp commbuys_quotes.csv s3://civicdatacollective-org-site/data/commbuys_quotes.csv
-```
-
-Then update the download links in `site/data.html` from `href="#"` to
-`href="/data/commbuys_results.csv"`.
-
-For automatic daily data publishing, add an S3 upload step to the cron job
-in `TODO.md`:
-
-```bash
-# After daily scrape, upload fresh data files
-aws s3 cp commbuys_results.csv s3://civicdatacollective-org-site/data/commbuys_results.csv
-aws s3 cp commbuys_quotes.csv  s3://civicdatacollective-org-site/data/commbuys_quotes.csv
-aws cloudfront create-invalidation \
-  --distribution-id $CDC_CLOUDFRONT_ORG \
-  --paths "/data/*"
-```
+A deploy publishes everything in `site/`, so files removed locally are removed
+from the site. For data downloads, put the files in `site/data/` and deploy.
 
 ---
 
